@@ -31,7 +31,7 @@ export default function MusicSearch() {
   const [state, formAction] = useActionState(searchMusicByArtist, initialState);
   const { toast } = useToast();
   const { addSong, songs: librarySongs } = useMusic();
-  const [addedSongIds, setAddedSongIds] = useState<Set<string>>(() => new Set(librarySongs.map(s => s.id)));
+  const [addedSongIds, setAddedSongIds] = useState<Set<string>>(new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -50,7 +50,6 @@ export default function MusicSearch() {
 
   const handleAddSong = (song: Song) => {
     addSong(song);
-    setAddedSongIds(prev => new Set(prev).add(song.id));
     toast({
         title: "Song Added!",
         description: `${song.title} by ${song.artist} has been added to your library.`,
@@ -134,14 +133,18 @@ export default function MusicSearch() {
             </CardDescription>
         </CardHeader>
         <CardContent>
-            <Input 
-              ref={fileInputRef}
-              type="file" 
-              accept="audio/*" 
-              onChange={handleFileChange} 
-              multiple 
-              className="file:text-primary file:font-semibold"
-            />
+             <Button className="w-full" variant="outline" onClick={() => fileInputRef.current?.click()}>
+                <UploadCloud className="mr-2 h-4 w-4" />
+                Choose Files
+              </Button>
+              <Input
+                ref={fileInputRef}
+                type="file"
+                accept="audio/*"
+                onChange={handleFileChange}
+                multiple
+                className="hidden"
+              />
         </CardContent>
       </Card>
 
@@ -152,8 +155,8 @@ export default function MusicSearch() {
             </CardHeader>
             <CardContent>
                 <div className="space-y-3">
-                    {state.songs.map((song, index) => (
-                        <div key={index} className="flex items-center gap-3 border-b border-border/50 pb-2 last:border-0">
+                    {state.songs.map((song) => (
+                        <div key={song.id} className="flex items-center gap-3 border-b border-border/50 pb-2 last:border-0">
                             <Image src={song.albumArt} alt={song.album} width={40} height={40} className="rounded" data-ai-hint={song.albumArtHint} />
                             <div className="flex-1 overflow-hidden">
                                 <p className="font-medium truncate">{song.title}</p>

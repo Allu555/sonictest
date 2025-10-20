@@ -14,7 +14,7 @@ import { Play } from 'lucide-react';
 
 
 const QueueSheet = () => {
-    const { showQueue, setShowQueue, currentQueue, playSong, currentSong } = useMusic();
+    const { showQueue, setShowQueue, currentQueue, playSong, currentSong, isPlaying } = useMusic();
     return (
         <Sheet open={showQueue} onOpenChange={setShowQueue}>
             <SheetContent className="w-full md:max-w-md">

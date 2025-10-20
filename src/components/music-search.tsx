@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { searchMusicByArtist } from "@/app/actions/music";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,6 @@ import type { SearchFormState } from "@/app/actions/music";
 import { useMusic } from "@/hooks/use-music";
 import Image from "next/image";
 import type { Song } from "@/lib/types";
-import { DeviceMusicUploader } from "./device-music-uploader";
 
 const initialState: SearchFormState = {
   message: "",
@@ -77,8 +76,6 @@ export default function MusicSearch() {
           </CardFooter>
         </form>
       </Card>
-
-      <DeviceMusicUploader />
 
       {state.songs && state.songs.length > 0 && (
         <Card className="mt-6">

@@ -71,7 +71,7 @@ export function DeviceMusicUploader() {
   };
 
   return (
-    <Card className="mt-6">
+    <Card className="my-4">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <UploadCloud className="text-primary" />

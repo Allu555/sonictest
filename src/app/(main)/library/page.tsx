@@ -6,6 +6,7 @@ import type { Song, Artist, Album } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useMusic } from '@/hooks/use-music';
+import { DeviceMusicUploader } from '@/components/device-music-uploader';
 
 export default function LibraryPage() {
     const { songs, playSong } = useMusic();
@@ -22,6 +23,7 @@ export default function LibraryPage() {
                 <TabsContent value="songs">
                     <ScrollArea className="h-[calc(100vh-15rem)]">
                         <div className="space-y-1 pr-4">
+                            <DeviceMusicUploader />
                             {songs.map((song) => (
                                 <SongItem key={song.id} song={song} onPlay={playSong} />
                             ))}

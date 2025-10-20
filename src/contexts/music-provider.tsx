@@ -28,6 +28,7 @@ interface MusicContextType {
   currentSong: Song | null;
   isPlaying: boolean;
   playSong: (song: Song) => void;
+  playPlaylist: (playlist: Playlist) => void;
   togglePlayPause: () => void;
   playNext: () => void;
   playPrevious: () => void;
@@ -84,6 +85,13 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     setIsPlaying(true);
     setProgress(0);
   }, []);
+
+  const playPlaylist = useCallback((playlist: Playlist) => {
+    if (playlist.songs.length > 0) {
+      setCurrentQueue(playlist.songs);
+      playSong(playlist.songs[0]);
+    }
+  }, [playSong]);
 
   const playNext = useCallback(() => {
     const queue = queueRef.current;
@@ -322,6 +330,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         currentSong, 
         isPlaying, 
         playSong, 
+        playPlaylist,
         togglePlayPause, 
         playNext, 
         playPrevious, 

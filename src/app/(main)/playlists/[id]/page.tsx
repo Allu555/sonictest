@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useParams } from 'next/navigation';
-import type { Song } from '@/lib/types';
+import type { Song, Playlist } from '@/lib/types';
 import { useMusic } from '@/hooks/use-music';
 import { Button } from '@/components/ui/button';
 import { Play, ListMusic } from 'lucide-react';
@@ -12,11 +12,17 @@ import { ArrowLeft } from 'lucide-react';
 
 export default function PlaylistDetailPage() {
     const params = useParams();
-    const { playlists, playSong } = useMusic();
+    const { playlists, playSong, playPlaylist } = useMusic();
     const playlist = playlists.find(p => p.id === params.id);
 
     if (!playlist) {
         return <div className="text-center p-8">Playlist not found.</div>;
+    }
+
+    const handlePlayAll = () => {
+        if (playlist && playlist.songs.length > 0) {
+            playPlaylist(playlist);
+        }
     }
 
     return (
@@ -51,7 +57,7 @@ export default function PlaylistDetailPage() {
                 </div>
                 <h1 className="text-3xl font-bold tracking-tight">{playlist.name}</h1>
                 <p className="text-muted-foreground px-4">{playlist.description}</p>
-                <Button size="lg" className="rounded-full">
+                <Button size="lg" className="rounded-full" onClick={handlePlayAll} disabled={playlist.songs.length === 0}>
                     <Play className="mr-2 h-5 w-5 fill-primary-foreground" /> Play All
                 </Button>
             </div>

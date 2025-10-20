@@ -31,8 +31,12 @@ export default function MusicSearch() {
   const [state, formAction] = useActionState(searchMusicByArtist, initialState);
   const { toast } = useToast();
   const { addSong, songs: librarySongs } = useMusic();
-  const [addedSongs, setAddedSongs] = useState<string[]>([]);
+  const [addedSongIds, setAddedSongIds] = useState<Set<string>>(new Set());
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setAddedSongIds(new Set(librarySongs.map(s => s.id)));
+  }, [librarySongs]);
 
   useEffect(() => {
     if (state.message && (!state.songs || state.songs.length === 0)) {
@@ -43,16 +47,10 @@ export default function MusicSearch() {
       });
     }
   }, [state, toast]);
-  
-  useEffect(() => {
-    // Sync added songs state with the library
-    const librarySongTitles = librarySongs.map(s => s.title);
-    setAddedSongs(prev => [...prev, ...librarySongTitles]);
-  }, [librarySongs]);
 
   const handleAddSong = (song: Song) => {
     addSong(song);
-    setAddedSongs(prev => [...prev, song.title]);
+    setAddedSongIds(prev => new Set(prev).add(song.id));
     toast({
         title: "Song Added!",
         description: `${song.title} by ${song.artist} has been added to your library.`,
@@ -161,9 +159,9 @@ export default function MusicSearch() {
                                 <p className="font-medium truncate">{song.title}</p>
                                 <p className="text-sm text-muted-foreground truncate">{song.artist}</p>
                             </div>
-                            <Button size="sm" variant="outline" onClick={() => handleAddSong(song)} disabled={addedSongs.includes(song.title)}>
+                            <Button size="sm" variant="outline" onClick={() => handleAddSong(song)} disabled={addedSongIds.has(song.id)}>
                                 <Plus className="mr-2 h-4 w-4" />
-                                {addedSongs.includes(song.title) ? 'Added' : 'Add'}
+                                {addedSongIds.has(song.id) ? 'Added' : 'Add'}
                             </Button>
                         </div>
                     ))}

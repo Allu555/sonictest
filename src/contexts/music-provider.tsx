@@ -2,7 +2,19 @@
 
 import type { Song, Playlist } from '@/lib/types';
 import React, { createContext, useState, useCallback, useEffect, useRef } from 'react';
-import { songs as initialSongs, playlists as initialPlaylists } from '@/lib/data';
+import { songs as initialSongs } from '@/lib/data';
+
+const LIKED_SONGS_PLAYLIST_ID = 'liked-songs';
+
+const initialPlaylists: Playlist[] = [
+    {
+        id: LIKED_SONGS_PLAYLIST_ID,
+        name: 'Liked Songs',
+        description: 'Your favorite tracks',
+        songs: []
+    }
+];
+
 
 interface MusicContextType {
   songs: Song[];
@@ -11,6 +23,8 @@ interface MusicContextType {
   deleteSong: (songId: string) => void;
   playlists: Playlist[];
   addPlaylist: (playlist: Playlist) => void;
+  toggleSongInPlaylist: (song: Song, playlistId: string) => void;
+  isSongInPlaylist: (songId: string, playlistId: string) => boolean;
   currentSong: Song | null;
   isPlaying: boolean;
   playSong: (song: Song) => void;
@@ -226,6 +240,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const deleteSong = useCallback((songId: string) => {
     setAllSongs(prevSongs => prevSongs.filter(s => s.id !== songId));
     setCurrentQueue(prevQueue => prevQueue.filter(s => s.id !== songId));
+     setPlaylists(prev => prev.map(p => ({ ...p, songs: p.songs.filter(s => s.id !== songId) })));
     if (currentSongRef.current?.id === songId) {
         playNext();
     }
@@ -233,6 +248,27 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   const addPlaylist = useCallback((playlist: Playlist) => {
     setPlaylists(prev => [...prev, playlist]);
+  }, []);
+
+  const isSongInPlaylist = useCallback((songId: string, playlistId: string) => {
+    const playlist = playlists.find(p => p.id === playlistId);
+    return playlist?.songs.some(s => s.id === songId) ?? false;
+  }, [playlists]);
+
+  const toggleSongInPlaylist = useCallback((song: Song, playlistId: string) => {
+    setPlaylists(prev => {
+        return prev.map(playlist => {
+            if (playlist.id === playlistId) {
+                const songExists = playlist.songs.some(s => s.id === song.id);
+                if (songExists) {
+                    return { ...playlist, songs: playlist.songs.filter(s => s.id !== song.id) };
+                } else {
+                    return { ...playlist, songs: [...playlist.songs, song] };
+                }
+            }
+            return playlist;
+        });
+    });
   }, []);
 
 
@@ -281,6 +317,8 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         deleteSong,
         playlists,
         addPlaylist,
+        toggleSongInPlaylist,
+        isSongInPlaylist,
         currentSong, 
         isPlaying, 
         playSong, 

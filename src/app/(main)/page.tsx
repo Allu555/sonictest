@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { SkipBack, SkipForward, Play, Pause, Repeat, Shuffle, Mic2, ListMusic, Volume2, Heart, Repeat1, Volume, Volume1, X } from 'lucide-react';
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import type { Song } from '@/lib/types';
@@ -52,7 +52,9 @@ export default function NowPlayingPage() {
     isShuffled,
     toggleShuffle,
     currentQueue,
-    playSong
+    playSong,
+    toggleSongInPlaylist,
+    isSongInPlaylist,
   } = useMusic();
   
   if (!currentSong) {
@@ -70,6 +72,13 @@ export default function NowPlayingPage() {
   }
 
   const VolumeIcon = volume === 0 ? Volume : volume < 0.5 ? Volume1 : Volume2;
+  const isLiked = isSongInPlaylist(currentSong.id, 'liked-songs');
+
+  const handleLikeClick = () => {
+    if (currentSong) {
+      toggleSongInPlaylist(currentSong, 'liked-songs');
+    }
+  };
 
   return (
     <div className="container mx-auto max-w-md p-4 flex flex-col h-full">
@@ -127,11 +136,9 @@ export default function NowPlayingPage() {
                     <Slider defaultValue={[volume]} max={1} step={0.1} onValueChange={(value) => setVolume(value[0])}/>
                 </PopoverContent>
             </Popover>
-              <Link href="/library">
-                <Button variant="ghost" size="icon" className="text-muted-foreground">
-                  <Heart className="h-5 w-5" />
-                </Button>
-              </Link>
+              <Button variant="ghost" size="icon" onClick={handleLikeClick} className={cn("text-muted-foreground", isLiked && "text-primary")}>
+                <Heart className={cn("h-5 w-5", isLiked && "fill-primary")} />
+              </Button>
             <Sheet>
                 <SheetTrigger asChild>
                     <Button variant="ghost" size="icon"><Mic2 className="h-5 w-5" /></Button>

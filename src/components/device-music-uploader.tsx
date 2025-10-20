@@ -8,7 +8,6 @@ import { useToast } from "@/hooks/use-toast";
 import { UploadCloud } from "lucide-react";
 import type { Song } from "@/lib/types";
 import { useMusic } from "@/hooks/use-music";
-import jsmediatags from "jsmediatags";
 
 export function DeviceMusicUploader() {
   const { addSong } = useMusic();
@@ -43,61 +42,21 @@ export function DeviceMusicUploader() {
         try {
           const duration = await getAudioDuration(file);
           
-          jsmediatags.read(file, {
-            onSuccess: (tag) => {
-              const tags = tag.tags;
-              let albumArt = 'https://picsum.photos/seed/device/300/300';
-              let albumArtHint = 'abstract art';
-              
-              if (tags.picture) {
-                try {
-                    const { data, format } = tags.picture;
-                    let base64String = "";
-                    for (let i = 0; i < data.length; i++) {
-                      base64String += String.fromCharCode(data[i]);
-                    }
-                    albumArt = `data:${format};base64,${window.btoa(base64String)}`;
-                    albumArtHint = "album cover";
-                } catch (e) {
-                    console.error("Error processing album art, using placeholder.", e);
-                }
-              }
+          const song: Song = {
+            id: crypto.randomUUID(),
+            title: file.name.replace(/\.[^/.]+$/, ""),
+            artist: 'Unknown Artist',
+            album: 'Uploaded',
+            duration: duration || 0,
+            albumArt: 'https://picsum.photos/seed/device/300/300',
+            albumArtHint: 'abstract art',
+            url: URL.createObjectURL(file)
+          };
 
-              const song: Song = {
-                id: crypto.randomUUID(),
-                title: tags.title || file.name.replace(/\.[^/.]+$/, ""),
-                artist: tags.artist || 'Unknown Artist',
-                album: tags.album || 'Uploaded',
-                duration: duration || 0,
-                albumArt: albumArt,
-                albumArtHint: albumArtHint,
-                url: URL.createObjectURL(file)
-              };
-
-              addSong(song);
-              toast({
-                title: "Song Added!",
-                description: `${song.title} has been added to your library.`,
-              });
-            },
-            onError: (error) => {
-               console.error("Could not read metadata:", error);
-               const song: Song = {
-                id: crypto.randomUUID(),
-                title: file.name.replace(/\.[^/.]+$/, ""),
-                artist: 'Unknown Artist',
-                album: 'Uploaded',
-                duration: duration || 0,
-                albumArt: 'https://picsum.photos/seed/device/300/300',
-                albumArtHint: 'abstract art',
-                url: URL.createObjectURL(file)
-              };
-              addSong(song);
-              toast({
-                title: "Song Added!",
-                description: `${song.title} has been added (metadata not found).`,
-              });
-            }
+          addSong(song);
+          toast({
+            title: "Song Added!",
+            description: `${song.title} has been added to your library.`,
           });
 
         } catch (error) {

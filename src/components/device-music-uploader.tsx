@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { UploadCloud } from "lucide-react";
 import type { Song } from "@/lib/types";
 import { useMusic } from "@/hooks/use-music";
+import * as mm from 'music-metadata-browser';
 
 export function DeviceMusicUploader() {
   const { addSong } = useMusic();
@@ -40,16 +41,27 @@ export function DeviceMusicUploader() {
     for (const file of Array.from(files)) {
       if (file.type.startsWith('audio/')) {
         try {
+          const metadata = await mm.parseBlob(file);
           const duration = await getAudioDuration(file);
           
+          let albumArt = 'https://picsum.photos/seed/device/300/300';
+          let albumArtHint = 'abstract art';
+
+          if (metadata.common.picture && metadata.common.picture.length > 0) {
+            const picture = metadata.common.picture[0];
+            const base64String = Buffer.from(picture.data).toString('base64');
+            albumArt = `data:${picture.format};base64,${base64String}`;
+            albumArtHint = 'song cover';
+          }
+
           const song: Song = {
             id: crypto.randomUUID(),
-            title: file.name.replace(/\.[^/.]+$/, ""),
-            artist: 'Unknown Artist',
-            album: 'Uploaded',
-            duration: duration || 0,
-            albumArt: 'https://picsum.photos/seed/device/300/300',
-            albumArtHint: 'abstract art',
+            title: metadata.common.title || file.name.replace(/\.[^/.]+$/, ""),
+            artist: metadata.common.artist || 'Unknown Artist',
+            album: metadata.common.album || 'Uploaded',
+            duration: duration || metadata.format.duration || 0,
+            albumArt,
+            albumArtHint,
             url: URL.createObjectURL(file)
           };
 
@@ -63,9 +75,30 @@ export function DeviceMusicUploader() {
           console.error("Error processing file:", error);
           toast({
             title: "Upload Error",
-            description: `Could not process ${file.name}.`,
+            description: `Could not process ${file.name}. Adding with basic info.`,
             variant: "destructive",
           });
+          // Fallback for files that fail metadata parsing
+          try {
+             const duration = await getAudioDuration(file);
+             const song: Song = {
+                id: crypto.randomUUID(),
+                title: file.name.replace(/\.[^/.]+$/, ""),
+                artist: 'Unknown Artist',
+                album: 'Uploaded',
+                duration: duration || 0,
+                albumArt: 'https://picsum.photos/seed/device/300/300',
+                albumArtHint: 'abstract art',
+                url: URL.createObjectURL(file)
+              };
+              addSong(song);
+          } catch (e) {
+             toast({
+                title: "Upload Failed",
+                description: `Could not read ${file.name}.`,
+                variant: "destructive",
+            });
+          }
         }
       }
     }

@@ -73,7 +73,7 @@ const MobilePlayer = () => {
 }
 
 const DesktopPlayer = () => {
-    const { currentSong, isPlaying, togglePlayPause, playNext, playPrevious, progress, duration, seek, volume, setVolume, repeatMode, toggleRepeatMode, isShuffled, toggleShuffle, isSongInPlaylist, toggleSongInPlaylist } = useMusic();
+    const { currentSong, isPlaying, togglePlayPause, playNext, playPrevious, progress, duration, seek, volume, setVolume, repeatMode, toggleRepeatMode, isShuffled, toggleShuffle, isSongInPlaylist, toggleSongInPlaylist, setShowLyrics, setShowQueue } = useMusic();
     const { toast } = useToast();
 
     if (!currentSong) return null;
@@ -140,12 +140,8 @@ const DesktopPlayer = () => {
 
             {/* Right Section: Volume & Other controls */}
             <div className="flex items-center gap-2 justify-end w-[20%]">
-                <Link href="/?lyrics=true" scroll={false}>
-                    <Button variant="ghost" size="icon" className="text-muted-foreground"><Mic2 className="h-5 w-5" /></Button>
-                </Link>
-                <Link href="/?queue=true" scroll={false}>
-                    <Button variant="ghost" size="icon" className="text-muted-foreground"><ListMusic className="h-5 w-5" /></Button>
-                </Link>
+                <Button variant="ghost" size="icon" onClick={() => setShowLyrics(true)} className="text-muted-foreground"><Mic2 className="h-5 w-5" /></Button>
+                <Button variant="ghost" size="icon" onClick={() => setShowQueue(true)} className="text-muted-foreground"><ListMusic className="h-5 w-5" /></Button>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="ghost" size="icon" className="text-muted-foreground"><VolumeIcon className="h-5 w-5" /></Button>

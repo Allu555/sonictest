@@ -56,6 +56,8 @@ export default function NowPlayingPage() {
     playSong,
     toggleSongInPlaylist,
     isSongInPlaylist,
+    setShowLyrics,
+    setShowQueue,
   } = useMusic();
 
   const isMobile = useIsMobile();
@@ -142,43 +144,8 @@ export default function NowPlayingPage() {
               <Button variant="ghost" size="icon" onClick={handleLikeClick} className={cn("text-muted-foreground", isLiked && "text-primary")}>
                 <Heart className={cn("h-5 w-5", isLiked && "fill-primary")} />
               </Button>
-            <Sheet>
-                <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon"><Mic2 className="h-5 w-5" /></Button>
-                </SheetTrigger>
-                <SheetContent side={isMobile ? 'bottom' : 'right'} className="md:max-w-sm">
-                    <SheetHeader>
-                        <SheetTitle>{currentSong.title} - Lyrics</SheetTitle>
-                    </SheetHeader>
-                    <ScrollArea className="h-full">
-                        <div className="p-4 text-center text-muted-foreground whitespace-pre-wrap">
-                            Lyrics are not available for this song yet.
-                        </div>
-                    </ScrollArea>
-                </SheetContent>
-            </Sheet>
-            <Sheet>
-                <SheetTrigger asChild>
-                    <Button variant="ghost" size="icon"><ListMusic className="h-5 w-5" /></Button>
-                </SheetTrigger>
-                <SheetContent side={isMobile ? 'bottom' : 'right'} className="md:max-w-sm">
-                    <SheetHeader>
-                        <SheetTitle>Up Next</SheetTitle>
-                    </SheetHeader>
-                     <ScrollArea className="h-full pr-4">
-                        <div className="p-4 space-y-1">
-                            {currentQueue.map((song) => (
-                                <QueueItem 
-                                    key={song.id} 
-                                    song={song} 
-                                    onPlay={playSong} 
-                                    isActive={song.id === currentSong.id} 
-                                />
-                            ))}
-                        </div>
-                    </ScrollArea>
-                </SheetContent>
-            </Sheet>
+            <Button variant="ghost" size="icon" onClick={() => setShowLyrics(true)}><Mic2 className="h-5 w-5" /></Button>
+            <Button variant="ghost" size="icon" onClick={() => setShowQueue(true)}><ListMusic className="h-5 w-5" /></Button>
           </div>
         </div>
       </div>

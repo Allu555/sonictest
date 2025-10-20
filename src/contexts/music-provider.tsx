@@ -42,6 +42,10 @@ interface MusicContextType {
   isShuffled: boolean;
   toggleShuffle: () => void;
   currentQueue: Song[];
+  showLyrics: boolean;
+  setShowLyrics: React.Dispatch<React.SetStateAction<boolean>>;
+  showQueue: boolean;
+  setShowQueue: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const MusicContext = createContext<MusicContextType | undefined>(undefined);
@@ -58,6 +62,8 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const [volume, setVolumeState] = useState(1);
   const [repeatMode, setRepeatMode] = useState<'off' | 'one' | 'all'>('off');
   const [isShuffled, setIsShuffled] = useState(false);
+  const [showLyrics, setShowLyrics] = useState(false);
+  const [showQueue, setShowQueue] = useState(false);
 
   const songsRef = useRef(allSongs);
   const currentSongRef = useRef(currentSong);
@@ -344,6 +350,10 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         isShuffled,
         toggleShuffle,
         currentQueue,
+        showLyrics,
+        setShowLyrics,
+        showQueue,
+        setShowQueue,
     }}>
       {children}
     </MusicContext.Provider>

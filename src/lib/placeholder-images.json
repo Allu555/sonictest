@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "album-art-1",
+      "description": "Abstract colorful geometric pattern",
+      "imageUrl": "https://images.unsplash.com/photo-1533135091724-62cc5402aa20?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhYnN0cmFjdCUyMGdlb21ldHJpY3xlbnwwfHx8fDE3NjA5NzExNDl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract geometric"
+    },
+    {
+      "id": "album-art-2",
+      "description": "Misty mountain range at sunrise",
+      "imageUrl": "https://images.unsplash.com/photo-1548853879-e3135725174c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxtaXN0eSUyMG1vdW50YWlufGVufDB8fHx8MTc2MDk3NTIxMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "misty mountain"
+    },
+    {
+      "id": "album-art-3",
+      "description": "Close up of a vinyl record on a player",
+      "imageUrl": "https://images.unsplash.com/photo-1602848597941-0d3d3a2c1241?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx2aW55bCUyMHJlY29yZHxlbnwwfHx8fDE3NjA5MzU1NjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vinyl record"
+    },
+    {
+      "id": "album-art-4",
+      "description": "Neon sign with a music note",
+      "imageUrl": "https://images.unsplash.com/photo-1605101020792-e19a3687ba7a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxuZW9uJTIwc2lnbnxlbnwwfHx8fDE3NjA5NDk5MTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "neon sign"
+    },
+    {
+      "id": "album-art-5",
+      "description": "A person wearing headphones in a city",
+      "imageUrl": "https://images.unsplash.com/photo-1726378013834-f55ce08fbf23?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwZXJzb24lMjBoZWFkcGhvbmVzfGVufDB8fHx8MTc2MDg5MDMzNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person headphones"
+    },
+    {
+      "id": "album-art-6",
+      "description": "Sound waves visualization",
+      "imageUrl": "https://images.unsplash.com/photo-1663810473454-452e4b63117b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxzb3VuZCUyMHdhdmVzfGVufDB8fHx8MTc2MDk0MTk0Nnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sound waves"
+    },
+    {
+      "id": "album-art-7",
+      "description": "A retro cassette tape",
+      "imageUrl": "https://images.unsplash.com/photo-1494232410401-ad00d5433cfa?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjYXNzZXR0ZSUyMHRhcGV8ZW58MHx8fHwxNzYwOTA4NzY2fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cassette tape"
+    },
+    {
+      "id": "album-art-8",
+      "description": "A concert crowd with lights",
+      "imageUrl": "https://images.unsplash.com/photo-1689783101582-98feb9393a57?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjb25jZXJ0JTIwY3Jvd2R8ZW58MHx8fHwxNzYwOTc1MjEyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "concert crowd"
+    },
+    {
+      "id": "album-art-9",
+      "description": "A serene beach at sunset",
+      "imageUrl": "https://images.unsplash.com/photo-1518022525094-218670c9b745?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxiZWFjaCUyMHN1bnNldHxlbnwwfHx8fDE3NjA4NTI0MjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "beach sunset"
+    },
+    {
+      "id": "album-art-10",
+      "description": "Abstract liquid metal texture",
+      "imageUrl": "https://images.unsplash.com/photo-1682778964790-b2fa177b5e45?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bGlxdWlkJTIwbWV0YWx8ZW58MHx8fHwxNzYwOTYwMTU3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "liquid metal"
+    }
+  ]
 }

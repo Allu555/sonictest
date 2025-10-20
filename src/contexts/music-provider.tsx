@@ -8,6 +8,7 @@ interface MusicContextType {
   songs: Song[];
   setSongs: (songs: Song[]) => void;
   addSong: (song: Song) => void;
+  deleteSong: (songId: string) => void;
   currentSong: Song | null;
   isPlaying: boolean;
   playSong: (song: Song) => void;
@@ -91,6 +92,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     } else {
       // End of queue
       setIsPlaying(false);
+      setCurrentSong(null);
     }
   }, [playSong]);
 
@@ -136,8 +138,17 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     if (!currentSong && allSongs.length > 0) {
-        setCurrentSong(allSongs[0]);
-        setCurrentQueue(allSongs);
+        // Automatically play the first song if there's no current song
+        // setCurrentSong(allSongs[0]);
+        // setCurrentQueue(allSongs);
+    } else if (allSongs.length === 0) {
+        setCurrentSong(null);
+        setCurrentQueue([]);
+        setIsPlaying(false);
+        if(audioRef.current) {
+            audioRef.current.pause();
+            audioRef.current.src = '';
+        }
     }
   }, [allSongs, currentSong]);
   
@@ -148,8 +159,6 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         if(currentSong.url) {
             audioSrc = currentSong.url;
         } else {
-            // For demo purposes, we don't have actual audio files for the initial songs
-            // This will result in a 404, but allows the UI to function.
              audioSrc = `/api/music/${currentSong.id}.mp3`;
         }
 
@@ -164,6 +173,9 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         } else {
             audio.pause();
         }
+    } else if (audio && !currentSong) {
+        audio.pause();
+        audio.src = '';
     }
   }, [currentSong, isPlaying]);
 
@@ -208,13 +220,24 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     });
   }, [isShuffled]);
 
+  const deleteSong = useCallback((songId: string) => {
+    setAllSongs(prevSongs => prevSongs.filter(s => s.id !== songId));
+    setCurrentQueue(prevQueue => prevQueue.filter(s => s.id !== songId));
+    if (currentSongRef.current?.id === songId) {
+        playNext();
+    }
+  }, [playNext]);
+
+
   const togglePlayPause = useCallback(() => {
     if (currentSong) {
        if (audioRef.current?.src) {
          setIsPlaying(prev => !prev);
       }
+    } else if(allSongs.length > 0) {
+        playSong(allSongs[0]);
     }
-  }, [currentSong]);
+  }, [currentSong, allSongs, playSong]);
 
   const playPrevious = useCallback(() => {
     const queue = queueRef.current;
@@ -247,7 +270,8 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     <MusicContext.Provider value={{ 
         songs: allSongs, 
         setSongs: setAllSongs,
-        addSong, 
+        addSong,
+        deleteSong, 
         currentSong, 
         isPlaying, 
         playSong, 

@@ -27,6 +27,9 @@ export function DeviceMusicUploader() {
         window.URL.revokeObjectURL(audio.src);
         resolve(Math.round(audio.duration));
       };
+      audio.onerror = () => {
+        resolve(0); // Resolve with 0 if there's an error loading the file
+      };
       audio.src = window.URL.createObjectURL(file);
     });
   };
@@ -47,13 +50,17 @@ export function DeviceMusicUploader() {
               let albumArtHint = 'abstract art';
               
               if (tags.picture) {
-                const { data, format } = tags.picture;
-                let base64String = "";
-                for (let i = 0; i < data.length; i++) {
-                  base64String += String.fromCharCode(data[i]);
+                try {
+                    const { data, format } = tags.picture;
+                    let base64String = "";
+                    for (let i = 0; i < data.length; i++) {
+                      base64String += String.fromCharCode(data[i]);
+                    }
+                    albumArt = `data:${format};base64,${window.btoa(base64String)}`;
+                    albumArtHint = "album cover";
+                } catch (e) {
+                    console.error("Error processing album art, using placeholder.", e);
                 }
-                albumArt = `data:${format};base64,${window.btoa(base64String)}`;
-                albumArtHint = "album cover"
               }
 
               const song: Song = {
@@ -61,7 +68,7 @@ export function DeviceMusicUploader() {
                 title: tags.title || file.name.replace(/\.[^/.]+$/, ""),
                 artist: tags.artist || 'Unknown Artist',
                 album: tags.album || 'Uploaded',
-                duration: duration,
+                duration: duration || 0,
                 albumArt: albumArt,
                 albumArtHint: albumArtHint,
                 url: URL.createObjectURL(file)
@@ -75,13 +82,12 @@ export function DeviceMusicUploader() {
             },
             onError: (error) => {
                console.error("Could not read metadata:", error);
-               // Create song without metadata if reading fails
                const song: Song = {
                 id: crypto.randomUUID(),
                 title: file.name.replace(/\.[^/.]+$/, ""),
                 artist: 'Unknown Artist',
                 album: 'Uploaded',
-                duration: duration,
+                duration: duration || 0,
                 albumArt: 'https://picsum.photos/seed/device/300/300',
                 albumArtHint: 'abstract art',
                 url: URL.createObjectURL(file)
@@ -105,7 +111,6 @@ export function DeviceMusicUploader() {
       }
     }
 
-    // Reset file input to allow uploading the same file again
     if (event.target) {
       event.target.value = "";
     }

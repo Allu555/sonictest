@@ -12,6 +12,8 @@ import type { SearchFormState } from "@/app/actions/music";
 import { useMusic } from "@/hooks/use-music";
 import Image from "next/image";
 import type { Song } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import { Label } from "@/components/ui/label";
 
 const initialState: SearchFormState = {
   message: "",
@@ -32,7 +34,6 @@ export default function MusicSearch() {
   const { toast } = useToast();
   const { addSong, songs: librarySongs } = useMusic();
   const [addedSongIds, setAddedSongIds] = useState<Set<string>>(new Set());
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setAddedSongIds(new Set(librarySongs.map(s => s.id)));
@@ -83,8 +84,8 @@ export default function MusicSearch() {
       }
     }
     // Reset file input
-    if(fileInputRef.current) {
-        fileInputRef.current.value = "";
+    if(event.target) {
+        event.target.value = "";
     }
   };
 
@@ -133,17 +134,21 @@ export default function MusicSearch() {
             </CardDescription>
         </CardHeader>
         <CardContent>
-             <Button className="w-full" variant="outline" onClick={() => fileInputRef.current?.click()}>
+             <Label htmlFor="music-upload" className={cn(
+                "w-full cursor-pointer",
+                "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+                "border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
+             )}>
                 <UploadCloud className="mr-2 h-4 w-4" />
                 Choose Files
-              </Button>
+              </Label>
               <Input
-                ref={fileInputRef}
+                id="music-upload"
                 type="file"
                 accept="audio/*"
                 onChange={handleFileChange}
                 multiple
-                className="hidden"
+                className="sr-only"
               />
         </CardContent>
       </Card>

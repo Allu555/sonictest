@@ -36,10 +36,14 @@ const nextConfig: NextConfig = {
         config.resolve.fallback = {
             ...config.resolve.fallback,
             "fs": false,
-            "react-native-fs": false
         };
     }
     
+    // Add alias to forcefully ignore react-native-fs
+    config.resolve.alias['react-native-fs'] = isServer 
+        ? 'fs'
+        : false;
+
     return config;
   }
 };

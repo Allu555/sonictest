@@ -4,9 +4,9 @@ import Image from 'next/image';
 import { useMusic } from '@/hooks/use-music';
 import AudioVisualizer from '@/components/audio-visualizer';
 import { Button } from '@/components/ui/button';
-import { SkipBack, SkipForward, Play, Pause, Repeat, Shuffle, Mic2, ListMusic, Volume2 } from 'lucide-react';
+import { SkipBack, SkipForward, Play, Pause, Repeat, Shuffle, Mic2, ListMusic, Volume2, Heart } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 
 function formatTime(seconds: number) {
@@ -17,6 +17,11 @@ function formatTime(seconds: number) {
 
 export default function NowPlayingPage() {
   const { currentSong, isPlaying, togglePlayPause, playNext, playPrevious, progress, duration, seek } = useMusic();
+  const [likes, setLikes] = useState(0);
+
+  const handleLike = () => {
+    setLikes(prevLikes => prevLikes + 1);
+  };
   
   if (!currentSong) {
     return (
@@ -81,6 +86,10 @@ export default function NowPlayingPage() {
 
           <div className="flex items-center justify-between text-muted-foreground pt-4">
              <Button variant="ghost" size="icon"><Volume2 className="h-5 w-5" /></Button>
+              <Button variant="ghost" size="icon" onClick={handleLike} className="text-muted-foreground flex items-center gap-2">
+                <Heart className={`h-5 w-5 ${likes > 0 ? 'fill-red-500 text-red-500' : ''}`} />
+                {likes > 0 && <span className="text-sm font-bold">{likes}</span>}
+              </Button>
              <Button variant="ghost" size="icon"><Mic2 className="h-5 w-5" /></Button>
              <Button variant="ghost" size="icon"><ListMusic className="h-5 w-5" /></Button>
           </div>

@@ -34,6 +34,7 @@ export default function MusicSearch() {
   const { toast } = useToast();
   const { addSong, songs: librarySongs } = useMusic();
   const [addedSongIds, setAddedSongIds] = useState<Set<string>>(new Set());
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setAddedSongIds(new Set(librarySongs.map(s => s.id)));
@@ -57,7 +58,7 @@ export default function MusicSearch() {
     });
   }
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
     if (!files) return;
 
@@ -67,7 +68,7 @@ export default function MusicSearch() {
         getAudioDuration(file).then(duration => {
           const song: Song = {
             id: crypto.randomUUID(),
-            title: file.name.replace(/\.[^/.]+$/, ""), // Remove file extension
+            title: file.name.replace(/\.[^/.]+$/, ""),
             artist: 'Unknown Artist',
             album: 'Uploaded',
             duration: duration,
@@ -134,15 +135,12 @@ export default function MusicSearch() {
             </CardDescription>
         </CardHeader>
         <CardContent>
-             <Label htmlFor="music-upload" className={cn(
-                "w-full cursor-pointer",
-                "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
-                "border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"
-             )}>
-                <UploadCloud className="mr-2 h-4 w-4" />
-                Choose Files
-              </Label>
+              <Button onClick={() => fileInputRef.current?.click()} className="w-full">
+                  <UploadCloud className="mr-2 h-4 w-4" />
+                  Choose Files
+              </Button>
               <Input
+                ref={fileInputRef}
                 id="music-upload"
                 type="file"
                 accept="audio/*"

@@ -27,22 +27,32 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const songsRef = useRef(songs);
+  const currentSongRef = useRef(currentSong);
+
+  useEffect(() => {
+    songsRef.current = songs;
+  }, [songs]);
+
+  useEffect(() => {
+    currentSongRef.current = currentSong;
+  }, [currentSong]);
 
   const playSong = useCallback((song: Song) => {
     setCurrentSong(song);
     setIsPlaying(true);
     setProgress(0);
-    if (audioRef.current) {
-      audioRef.current.currentTime = 0;
-    }
   }, []);
   
   const playNext = useCallback(() => {
-    if (!currentSong || songs.length === 0) return;
-    const currentIndex = songs.findIndex(s => s.id === currentSong.id);
-    const nextIndex = (currentIndex + 1) % songs.length;
-    playSong(songs[nextIndex]);
-  }, [currentSong, songs, playSong]);
+    const currentSongs = songsRef.current;
+    const currentPlayingSong = currentSongRef.current;
+
+    if (!currentPlayingSong || currentSongs.length === 0) return;
+    const currentIndex = currentSongs.findIndex(s => s.id === currentPlayingSong.id);
+    const nextIndex = (currentIndex + 1) % currentSongs.length;
+    playSong(currentSongs[nextIndex]);
+  }, [playSong]);
 
   useEffect(() => {
     if (!audioRef.current) {
@@ -70,6 +80,8 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
         if (audio.src !== audioSrc) {
             audio.src = audioSrc;
+            audio.currentTime = 0;
+            setProgress(0);
         }
 
         if(isPlaying) {
@@ -91,14 +103,16 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
     const setAudioTime = () => setProgress(audio.currentTime);
 
+    const handleSongEnd = () => playNext();
+
     audio.addEventListener('loadedmetadata', setAudioData);
     audio.addEventListener('timeupdate', setAudioTime);
-    audio.addEventListener('ended', playNext);
+    audio.addEventListener('ended', handleSongEnd);
     
     return () => {
       audio.removeEventListener('loadedmetadata', setAudioData);
       audio.removeEventListener('timeupdate', setAudioTime);
-      audio.removeEventListener('ended', playNext);
+      audio.removeEventListener('ended', handleSongEnd);
     }
   }, [playNext]);
 
@@ -109,12 +123,12 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         return prevSongs;
       }
       const newSongs = [...prevSongs, song];
-      if (!currentSong) {
+      if (!currentSongRef.current) {
         setCurrentSong(song);
       }
       return newSongs;
     });
-  }, [currentSong]);
+  }, []);
 
   const togglePlayPause = useCallback(() => {
     if (currentSong) {
@@ -125,14 +139,16 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   }, [currentSong]);
 
   const playPrevious = useCallback(() => {
-    if (!currentSong || songs.length === 0) return;
-    const currentIndex = songs.findIndex(s => s.id === currentSong.id);
-    const prevIndex = (currentIndex - 1 + songs.length) % songs.length;
-    playSong(songs[prevIndex]);
-  }, [currentSong, songs, playSong]);
+    const currentSongs = songsRef.current;
+    const currentPlayingSong = currentSongRef.current;
+    if (!currentPlayingSong || currentSongs.length === 0) return;
+    const currentIndex = currentSongs.findIndex(s => s.id === currentPlayingSong.id);
+    const prevIndex = (currentIndex - 1 + currentSongs.length) % currentSongs.length;
+    playSong(currentSongs[prevIndex]);
+  }, [playSong]);
   
   const seek = useCallback((time: number) => {
-    if (audioRef.current) {
+    if (audioRef.current && isFinite(time)) {
         audioRef.current.currentTime = time;
         setProgress(time);
     }

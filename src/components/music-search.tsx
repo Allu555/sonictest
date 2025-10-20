@@ -1,7 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
-import { useEffect, useState, useRef } from "react";
+import { useActionState, useEffect, useState, useRef } from "react";
+import { useFormStatus } from "react-dom";
 import { searchMusicByArtist } from "@/app/actions/music";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,7 +28,7 @@ function SubmitButton() {
 }
 
 export default function MusicSearch() {
-  const [state, formAction] = useFormState(searchMusicByArtist, initialState);
+  const [state, formAction] = useActionState(searchMusicByArtist, initialState);
   const { toast } = useToast();
   const { addSong, songs: librarySongs } = useMusic();
   const [addedSongs, setAddedSongs] = useState<string[]>([]);

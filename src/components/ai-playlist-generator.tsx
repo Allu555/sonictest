@@ -1,7 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
-import { useEffect } from "react";
+import { useActionState, useEffect } from "react";
+import { useFormStatus } from "react-dom";
 import { createPlaylistFromMood } from "@/app/actions/playlist";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +25,7 @@ function SubmitButton() {
 }
 
 export default function AiPlaylistGenerator() {
-  const [state, formAction] = useFormState(createPlaylistFromMood, initialState);
+  const [state, formAction] = useActionState(createPlaylistFromMood, initialState);
   const { toast } = useToast();
 
   useEffect(() => {

@@ -13,6 +13,7 @@ import React from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import type { Song } from '@/lib/types';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 function formatTime(seconds: number) {
     const minutes = Math.floor(seconds / 60);
@@ -56,6 +57,8 @@ export default function NowPlayingPage() {
     toggleSongInPlaylist,
     isSongInPlaylist,
   } = useMusic();
+
+  const isMobile = useIsMobile();
   
   if (!currentSong) {
     return (
@@ -143,11 +146,11 @@ export default function NowPlayingPage() {
                 <SheetTrigger asChild>
                     <Button variant="ghost" size="icon"><Mic2 className="h-5 w-5" /></Button>
                 </SheetTrigger>
-                <SheetContent side="bottom" className="h-4/5 rounded-t-lg">
+                <SheetContent side={isMobile ? 'bottom' : 'right'} className="md:max-w-sm">
                     <SheetHeader>
                         <SheetTitle>{currentSong.title} - Lyrics</SheetTitle>
                     </SheetHeader>
-                    <ScrollArea className="h-[calc(100%-4rem)]">
+                    <ScrollArea className="h-full">
                         <div className="p-4 text-center text-muted-foreground whitespace-pre-wrap">
                             Lyrics are not available for this song yet.
                         </div>
@@ -158,11 +161,11 @@ export default function NowPlayingPage() {
                 <SheetTrigger asChild>
                     <Button variant="ghost" size="icon"><ListMusic className="h-5 w-5" /></Button>
                 </SheetTrigger>
-                <SheetContent side="bottom" className="h-4/5 rounded-t-lg">
+                <SheetContent side={isMobile ? 'bottom' : 'right'} className="md:max-w-sm">
                     <SheetHeader>
                         <SheetTitle>Up Next</SheetTitle>
                     </SheetHeader>
-                     <ScrollArea className="h-[calc(100%-4rem)] pr-4">
+                     <ScrollArea className="h-full pr-4">
                         <div className="p-4 space-y-1">
                             {currentQueue.map((song) => (
                                 <QueueItem 

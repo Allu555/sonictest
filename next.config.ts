@@ -30,6 +30,19 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  webpack: (config, { isServer }) => {
+    // This is to fix a build error with jsmediatags
+    if (!isServer) {
+        config.resolve.fallback = {
+            ...config.resolve.fallback,
+            "fs": false,
+            "react-native-fs": false
+        };
+    }
+    // Ignore 'react-native-fs' dependency
+    config.externals.push('react-native-fs');
+    return config;
+  }
 };
 
 export default nextConfig;

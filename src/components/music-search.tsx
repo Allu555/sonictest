@@ -1,13 +1,13 @@
 "use client";
 
 import { useFormState, useFormStatus } from "react-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { searchMusicByArtist } from "@/app/actions/music";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Loader2, Plus, Music } from "lucide-react";
+import { Search, Loader2, Plus, Music, UploadCloud } from "lucide-react";
 import type { SearchFormState } from "@/app/actions/music";
 import { useMusic } from "@/hooks/use-music";
 import Image from "next/image";
@@ -30,8 +30,9 @@ function SubmitButton() {
 export default function MusicSearch() {
   const [state, formAction] = useFormState(searchMusicByArtist, initialState);
   const { toast } = useToast();
-  const { addSong } = useMusic();
+  const { addSong, songs: librarySongs } = useMusic();
   const [addedSongs, setAddedSongs] = useState<string[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (state.message && (!state.songs || state.songs.length === 0)) {
@@ -42,6 +43,12 @@ export default function MusicSearch() {
       });
     }
   }, [state, toast]);
+  
+  useEffect(() => {
+    // Sync added songs state with the library
+    const librarySongTitles = librarySongs.map(s => s.title);
+    setAddedSongs(prev => [...prev, ...librarySongTitles]);
+  }, [librarySongs]);
 
   const handleAddSong = (song: Song) => {
     addSong(song);
@@ -49,6 +56,46 @@ export default function MusicSearch() {
     toast({
         title: "Song Added!",
         description: `${song.title} by ${song.artist} has been added to your library.`,
+    });
+  }
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files) return;
+
+    for (const file of Array.from(files)) {
+      if (file.type.startsWith('audio/')) {
+        const song: Song = {
+          id: crypto.randomUUID(),
+          title: file.name.replace(/\.[^/.]+$/, ""), // Remove file extension
+          artist: 'Unknown Artist',
+          album: 'Unknown Album',
+          duration: await getAudioDuration(file),
+          albumArt: 'https://picsum.photos/seed/device/300/300',
+          albumArtHint: 'abstract art'
+        };
+        addSong(song);
+        toast({
+          title: "Song Added!",
+          description: `${song.title} has been added to your library.`,
+        });
+      }
+    }
+    // Reset file input
+    if(fileInputRef.current) {
+        fileInputRef.current.value = "";
+    }
+  };
+
+  const getAudioDuration = (file: File): Promise<number> => {
+    return new Promise((resolve) => {
+      const audio = document.createElement('audio');
+      audio.preload = 'metadata';
+      audio.onloadedmetadata = () => {
+        window.URL.revokeObjectURL(audio.src);
+        resolve(Math.round(audio.duration));
+      };
+      audio.src = window.URL.createObjectURL(file);
     });
   }
 
@@ -72,6 +119,28 @@ export default function MusicSearch() {
             <SubmitButton />
           </CardFooter>
         </form>
+      </Card>
+
+      <Card className="mt-6">
+        <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+                <UploadCloud className="text-primary" />
+                Upload from Device
+            </CardTitle>
+            <CardDescription>
+                Add songs from your device to your library.
+            </CardDescription>
+        </CardHeader>
+        <CardContent>
+            <Input 
+              ref={fileInputRef}
+              type="file" 
+              accept="audio/*" 
+              onChange={handleFileChange} 
+              multiple 
+              className="file:text-primary file:font-semibold"
+            />
+        </CardContent>
       </Card>
 
       {state.songs && state.songs.length > 0 && (

@@ -21,11 +21,10 @@ export const MusicContext = createContext<MusicContextType | undefined>(undefine
 
 export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const [songs, setSongs] = useState<Song[]>(initialSongs);
-  const [currentSong, setCurrentSong] = useState<Song | null>(songs[0] || null);
+  const [currentSong, setCurrentSong] = useState<Song | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
-  const duration = currentSong?.duration || 0;
-
+  
   const playNext = useCallback(() => {
     if (!currentSong || songs.length === 0) return;
     const currentIndex = songs.findIndex(s => s.id === currentSong.id);
@@ -35,6 +34,8 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     setProgress(0);
   }, [currentSong, songs]);
 
+  const duration = currentSong?.duration || 0;
+
   useEffect(() => {
     if (!currentSong && songs.length > 0) {
       setCurrentSong(songs[0]);
@@ -43,7 +44,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
-    if (isPlaying) {
+    if (isPlaying && duration > 0) {
       interval = setInterval(() => {
         setProgress(prev => {
           if (prev < duration) {
@@ -63,9 +64,13 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
       if (prevSongs.some(s => s.id === song.id || s.title.toLowerCase() === song.title.toLowerCase())) {
         return prevSongs;
       }
-      return [...prevSongs, song];
+      const newSongs = [...prevSongs, song];
+      if (!currentSong) {
+        setCurrentSong(song);
+      }
+      return newSongs;
     });
-  }, []);
+  }, [currentSong]);
 
   const playSong = useCallback((song: Song) => {
     setCurrentSong(song);
@@ -75,9 +80,13 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   const togglePlayPause = useCallback(() => {
     if (currentSong) {
+      if (duration === 0 && !isPlaying) {
+        // If song has no duration (e.g. uploaded file not fully processed), don't play
+        return;
+      }
       setIsPlaying(prev => !prev);
     }
-  }, [currentSong]);
+  }, [currentSong, isPlaying, duration]);
 
   const playPrevious = useCallback(() => {
     if (!currentSong || songs.length === 0) return;

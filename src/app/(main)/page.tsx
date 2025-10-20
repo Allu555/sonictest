@@ -7,14 +7,13 @@ import AudioVisualizer from '@/components/audio-visualizer';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { SkipBack, SkipForward, Play, Pause, Repeat, Shuffle, Mic2, ListMusic, Volume2, Heart, Repeat1, Volume, Volume1 } from 'lucide-react';
 import React from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import { useIsMobile } from '@/hooks/use-mobile';
 
 function formatTime(seconds: number) {
+    if (isNaN(seconds)) return "0:00";
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = Math.floor(seconds % 60);
     return `${minutes}:${String(remainingSeconds).padStart(2, '0')}`;
@@ -66,23 +65,23 @@ export default function NowPlayingPage() {
   };
 
   return (
-    <div className="container mx-auto max-w-md p-4 flex flex-col h-full">
-      <div className="flex-grow flex flex-col items-center justify-center space-y-8">
-        <div className="relative">
+    <div className="container mx-auto p-4 flex flex-col md:flex-row items-center justify-center gap-12 h-full">
+      <div className="flex-shrink-0 relative mt-8 md:mt-0">
           <Image
             src={currentSong.albumArt}
             alt={currentSong.album}
-            width={300}
-            height={300}
-            className="rounded-lg shadow-2xl shadow-primary/10"
+            width={400}
+            height={400}
+            className="rounded-lg shadow-2xl shadow-primary/10 w-64 h-64 md:w-[400px] md:h-[400px]"
             data-ai-hint={currentSong.albumArtHint}
             priority
           />
-        </div>
+      </div>
 
-        <div className="w-full text-center">
-          <h1 className="text-3xl font-bold tracking-tight">{currentSong.title}</h1>
-          <p className="text-lg text-muted-foreground">{currentSong.artist}</p>
+      <div className="w-full max-w-md flex flex-col space-y-6">
+        <div className="w-full text-center md:text-left">
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{currentSong.title}</h1>
+          <p className="text-lg md:text-xl text-muted-foreground">{currentSong.artist}</p>
         </div>
         
         <AudioVisualizer isPlaying={isPlaying} />
@@ -117,9 +116,15 @@ export default function NowPlayingPage() {
                 <PopoverTrigger asChild>
                     <Button variant="ghost" size="icon"><VolumeIcon className="h-5 w-5" /></Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-56" align="start">
-                    <Slider defaultValue={[volume]} max={1} step={0.1} onValueChange={(value) => setVolume(value[0])}/>
-                </PopoverContent>
+                <PopoverContent className="w-auto p-2 h-32" align="start">
+                      <Slider 
+                        defaultValue={[volume]} 
+                        max={1} 
+                        step={0.1} 
+                        orientation="vertical"
+                        onValueChange={(value) => setVolume(value[0])}
+                      />
+                  </PopoverContent>
             </Popover>
               <Button variant="ghost" size="icon" onClick={handleLikeClick} className={cn("text-muted-foreground", isLiked && "text-primary")}>
                 <Heart className={cn("h-5 w-5", isLiked && "fill-primary")} />

@@ -1,0 +1,27 @@
+diff --git a/node_modules/jsmediatags/build2/ReactNativeFileReader.js b/node_modules/jsmediatags/build2/ReactNativeFileReader.js
+index 7208d51..5243f76 100644
+--- a/node_modules/jsmediatags/build2/ReactNativeFileReader.js
++++ b/node_modules/jsmediatags/build2/ReactNativeFileReader.js
+@@ -24,7 +24,7 @@
+ 
+ function _defineProperty(obj, key, value) { if (key in obj) { Object.defineProperty(obj, key, { value: value, enumerable: true, configurable: true, writable: true }); } else { obj[key] = value; } return obj; }
+ 
+-var RNFS = require('react-native-fs');
++// var RNFS = require('react-native-fs');
+ 
+ var _require = require('buffer'),
+     Buffer = _require.Buffer;
+@@ -87,7 +87,12 @@
+     key: 'load',
+     value: function load() {
+       var _this3 = this;
+-
++      
++      if (true) {
++        this._callbacks.onSuccess();
++        return;
++      }
++      
+       RNFS.stat(this._path).then(function (statResult) {
+         _this3._size = statResult.size;
+ 

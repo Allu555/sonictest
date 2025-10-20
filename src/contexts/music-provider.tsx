@@ -1,14 +1,16 @@
 "use client";
 
-import type { Song } from '@/lib/types';
+import type { Song, Playlist } from '@/lib/types';
 import React, { createContext, useState, useCallback, useEffect, useRef } from 'react';
-import { songs as initialSongs } from '@/lib/data';
+import { songs as initialSongs, playlists as initialPlaylists } from '@/lib/data';
 
 interface MusicContextType {
   songs: Song[];
   setSongs: (songs: Song[]) => void;
   addSong: (song: Song) => void;
   deleteSong: (songId: string) => void;
+  playlists: Playlist[];
+  addPlaylist: (playlist: Playlist) => void;
   currentSong: Song | null;
   isPlaying: boolean;
   playSong: (song: Song) => void;
@@ -31,6 +33,7 @@ export const MusicContext = createContext<MusicContextType | undefined>(undefine
 
 export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const [allSongs, setAllSongs] = useState<Song[]>(initialSongs);
+  const [playlists, setPlaylists] = useState<Playlist[]>(initialPlaylists);
   const [currentQueue, setCurrentQueue] = useState<Song[]>(initialSongs);
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -228,6 +231,10 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [playNext]);
 
+  const addPlaylist = useCallback((playlist: Playlist) => {
+    setPlaylists(prev => [...prev, playlist]);
+  }, []);
+
 
   const togglePlayPause = useCallback(() => {
     if (currentSong) {
@@ -271,7 +278,9 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         songs: allSongs, 
         setSongs: setAllSongs,
         addSong,
-        deleteSong, 
+        deleteSong,
+        playlists,
+        addPlaylist,
         currentSong, 
         isPlaying, 
         playSong, 

@@ -2,15 +2,16 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { playlists as initialPlaylists } from '@/lib/data';
 import type { Playlist } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Plus, Sparkles, ListMusic } from 'lucide-react';
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { useMusic } from '@/hooks/use-music';
+import CreatePlaylistDialog from '@/components/create-playlist-dialog';
 
 export default function PlaylistsPage() {
-    const [playlists, setPlaylists] = React.useState<Playlist[]>(initialPlaylists);
+    const { playlists } = useMusic();
 
     return (
         <div className="container mx-auto max-w-md p-4">
@@ -22,9 +23,11 @@ export default function PlaylistsPage() {
                             <Sparkles className="h-5 w-5" />
                         </Button>
                     </Link>
-                    <Button size="icon" aria-label="Create new playlist">
-                        <Plus className="h-5 w-5" />
-                    </Button>
+                    <CreatePlaylistDialog>
+                      <Button size="icon" aria-label="Create new playlist">
+                          <Plus className="h-5 w-5" />
+                      </Button>
+                    </CreatePlaylistDialog>
                 </div>
             </div>
 
@@ -37,7 +40,7 @@ export default function PlaylistsPage() {
                                 playlist.songs.length === 0 ? "bg-muted" : ""
                                 )}>
                                 {playlist.songs.length > 0 ? (
-                                    playlist.songs.slice(0, 4).map((song, index) => (
+                                    playlist.songs.slice(0, 4).map((song) => (
                                         <Image 
                                             key={song.id} 
                                             src={song.albumArt} 
@@ -56,11 +59,17 @@ export default function PlaylistsPage() {
                             </div>
                             <div className="flex-1 overflow-hidden">
                                 <p className="font-medium truncate text-lg">{playlist.name}</p>
-                                <p className="text-sm text-muted-foreground truncate">{playlist.songs.length} songs</p>
+                                <p className="text-sm text-muted-foreground truncate">{playlist.songs.length} {playlist.songs.length === 1 ? 'song' : 'songs'}</p>
                             </div>
                         </div>
                     </Link>
                 ))}
+                 {playlists.length === 0 && (
+                    <div className="text-center text-muted-foreground pt-10">
+                        <p>No playlists yet.</p>
+                        <p>Create one or generate one with AI!</p>
+                    </div>
+                )}
             </div>
         </div>
     );

@@ -9,13 +9,14 @@ import React from 'react';
 import Link from 'next/link';
 
 function formatTime(seconds: number) {
+    if (isNaN(seconds)) return "0:00";
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = Math.floor(seconds % 60);
     return `${minutes}:${String(remainingSeconds).padStart(2, '0')}`;
 }
 
 export default function MusicPlayer() {
-  const { currentSong, isPlaying, togglePlayPause, playNext, playPrevious, progress, duration } = useMusic();
+  const { currentSong, isPlaying, togglePlayPause, playNext, playPrevious, progress, duration, seek } = useMusic();
 
   if (!currentSong) {
     return (
@@ -55,7 +56,7 @@ export default function MusicPlayer() {
         </Link>
         <div className="flex items-center gap-2 py-1">
             <span className="text-xs text-muted-foreground w-8">{formatTime(progress)}</span>
-            <Slider value={[progress]} max={duration} step={1} className="w-full" />
+            <Slider value={[progress]} max={duration} step={1} className="w-full" onValueChange={(value) => seek(value[0])} />
             <span className="text-xs text-muted-foreground w-8 text-right">{formatTime(duration)}</span>
         </div>
       </div>

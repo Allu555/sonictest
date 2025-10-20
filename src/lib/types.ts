@@ -6,6 +6,7 @@ export type Song = {
   duration: number; // in seconds
   albumArt: string; // url to image
   albumArtHint: string;
+  url?: string; // local object URL for uploaded files
 };
 
 export type Artist = {

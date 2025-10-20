@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Loader2, Plus, Music, UploadCloud } from "lucide-react";
+import { Search, Loader2, Plus, UploadCloud } from "lucide-react";
 import type { SearchFormState } from "@/app/actions/music";
 import { useMusic } from "@/hooks/use-music";
 import Image from "next/image";
@@ -65,19 +65,23 @@ export default function MusicSearch() {
 
     for (const file of Array.from(files)) {
       if (file.type.startsWith('audio/')) {
-        const song: Song = {
-          id: crypto.randomUUID(),
-          title: file.name.replace(/\.[^/.]+$/, ""), // Remove file extension
-          artist: 'Unknown Artist',
-          album: 'Unknown Album',
-          duration: await getAudioDuration(file),
-          albumArt: 'https://picsum.photos/seed/device/300/300',
-          albumArtHint: 'abstract art'
-        };
-        addSong(song);
-        toast({
-          title: "Song Added!",
-          description: `${song.title} has been added to your library.`,
+        const url = URL.createObjectURL(file);
+        getAudioDuration(file).then(duration => {
+          const song: Song = {
+            id: crypto.randomUUID(),
+            title: file.name.replace(/\.[^/.]+$/, ""), // Remove file extension
+            artist: 'Unknown Artist',
+            album: 'Uploaded',
+            duration: duration,
+            albumArt: 'https://picsum.photos/seed/device/300/300',
+            albumArtHint: 'abstract art',
+            url: url
+          };
+          addSong(song);
+          toast({
+            title: "Song Added!",
+            description: `${song.title} has been added to your library.`,
+          });
         });
       }
     }

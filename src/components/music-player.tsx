@@ -10,6 +10,8 @@ import Link from 'next/link';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+
 
 function formatTime(seconds: number) {
     if (isNaN(seconds)) return "0:00";
@@ -144,10 +146,20 @@ const DesktopPlayer = () => {
                 <Link href="/?queue=true" scroll={false}>
                     <Button variant="ghost" size="icon" className="text-muted-foreground"><ListMusic className="h-5 w-5" /></Button>
                 </Link>
-                <div className="flex items-center gap-2 w-32">
+                <Popover>
+                  <PopoverTrigger asChild>
                     <Button variant="ghost" size="icon" className="text-muted-foreground"><VolumeIcon className="h-5 w-5" /></Button>
-                    <Slider defaultValue={[volume]} max={1} step={0.1} onValueChange={(value) => setVolume(value[0])}/>
-                </div>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-2 h-32">
+                      <Slider 
+                        defaultValue={[volume]} 
+                        max={1} 
+                        step={0.1} 
+                        orientation="vertical"
+                        onValueChange={(value) => setVolume(value[0])}
+                      />
+                  </PopoverContent>
+                </Popover>
             </div>
         </div>
     )

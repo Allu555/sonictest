@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { SkipBack, SkipForward, Play, Pause, Repeat, Shuffle, Mic2, ListMusic, Volume2 } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import React from 'react';
+import Link from 'next/link';
 
 function formatTime(seconds: number) {
     const minutes = Math.floor(seconds / 60);
@@ -23,6 +24,9 @@ export default function NowPlayingPage() {
         <div>
           <h2 className="text-2xl font-bold">Welcome to SonicFlow</h2>
           <p className="text-muted-foreground">Select a song from your library to start listening.</p>
+          <Link href="/library">
+            <Button className="mt-4">Go to Library</Button>
+          </Link>
         </div>
       </div>
     );

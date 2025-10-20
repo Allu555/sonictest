@@ -1,14 +1,14 @@
 "use client";
 
 import Image from 'next/image';
-import { songs, artists, albums } from '@/lib/data';
+import { artists, albums } from '@/lib/data';
 import type { Song, Artist, Album } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useMusic } from '@/hooks/use-music';
 
 export default function LibraryPage() {
-    const { playSong } = useMusic();
+    const { songs, playSong } = useMusic();
 
     return (
         <div className="container mx-auto max-w-md p-4">

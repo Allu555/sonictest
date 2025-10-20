@@ -2,9 +2,11 @@
 
 import type { Song } from '@/lib/types';
 import React, { createContext, useState, useCallback, useEffect } from 'react';
-import { songs as allSongs } from '@/lib/data';
+import { songs as initialSongs } from '@/lib/data';
 
 interface MusicContextType {
+  songs: Song[];
+  addSong: (song: Song) => void;
   currentSong: Song | null;
   isPlaying: boolean;
   playSong: (song: Song) => void;
@@ -18,10 +20,26 @@ interface MusicContextType {
 export const MusicContext = createContext<MusicContextType | undefined>(undefined);
 
 export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
-  const [currentSong, setCurrentSong] = useState<Song | null>(allSongs[0]);
+  const [songs, setSongs] = useState<Song[]>(initialSongs);
+  const [currentSong, setCurrentSong] = useState<Song | null>(songs[0] || null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const duration = currentSong?.duration || 0;
+
+  const playNext = useCallback(() => {
+    if (!currentSong || songs.length === 0) return;
+    const currentIndex = songs.findIndex(s => s.id === currentSong.id);
+    const nextIndex = (currentIndex + 1) % songs.length;
+    setCurrentSong(songs[nextIndex]);
+    setIsPlaying(true);
+    setProgress(0);
+  }, [currentSong, songs]);
+
+  useEffect(() => {
+    if (!currentSong && songs.length > 0) {
+      setCurrentSong(songs[0]);
+    }
+  }, [songs, currentSong]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -37,7 +55,17 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [isPlaying, duration]);
+  }, [isPlaying, duration, playNext]);
+
+  const addSong = useCallback((song: Song) => {
+    setSongs(prevSongs => {
+      // Avoid adding duplicates
+      if (prevSongs.some(s => s.id === song.id || s.title.toLowerCase() === song.title.toLowerCase())) {
+        return prevSongs;
+      }
+      return [...prevSongs, song];
+    });
+  }, []);
 
   const playSong = useCallback((song: Song) => {
     setCurrentSong(song);
@@ -51,26 +79,17 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [currentSong]);
 
-  const playNext = useCallback(() => {
-    if (!currentSong) return;
-    const currentIndex = allSongs.findIndex(s => s.id === currentSong.id);
-    const nextIndex = (currentIndex + 1) % allSongs.length;
-    setCurrentSong(allSongs[nextIndex]);
-    setIsPlaying(true);
-    setProgress(0);
-  }, [currentSong]);
-
   const playPrevious = useCallback(() => {
-    if (!currentSong) return;
-    const currentIndex = allSongs.findIndex(s => s.id === currentSong.id);
-    const prevIndex = (currentIndex - 1 + allSongs.length) % allSongs.length;
-    setCurrentSong(allSongs[prevIndex]);
+    if (!currentSong || songs.length === 0) return;
+    const currentIndex = songs.findIndex(s => s.id === currentSong.id);
+    const prevIndex = (currentIndex - 1 + songs.length) % songs.length;
+    setCurrentSong(songs[prevIndex]);
     setIsPlaying(true);
     setProgress(0);
-  }, [currentSong]);
+  }, [currentSong, songs]);
 
   return (
-    <MusicContext.Provider value={{ currentSong, isPlaying, playSong, togglePlayPause, playNext, playPrevious, progress, duration }}>
+    <MusicContext.Provider value={{ songs, addSong, currentSong, isPlaying, playSong, togglePlayPause, playNext, playPrevious, progress, duration }}>
       {children}
     </MusicContext.Provider>
   );

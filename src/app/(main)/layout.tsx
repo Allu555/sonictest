@@ -2,7 +2,6 @@ import { SidebarProvider, Sidebar, SidebarTrigger, SidebarInset } from '@/compon
 import BottomNav from '@/components/bottom-nav';
 import MusicPlayer from '@/components/music-player';
 import { MusicProvider } from '@/contexts/music-provider';
-import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function MainLayout({
   children,

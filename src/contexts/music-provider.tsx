@@ -26,7 +26,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
-  const audioRef = useRef<HTMLAudioElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const playSong = useCallback((song: Song) => {
     setCurrentSong(song);
@@ -36,7 +36,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
       audioRef.current.currentTime = 0;
     }
   }, []);
-
+  
   const playNext = useCallback(() => {
     if (!currentSong || songs.length === 0) return;
     const currentIndex = songs.findIndex(s => s.id === currentSong.id);
@@ -44,6 +44,11 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     playSong(songs[nextIndex]);
   }, [currentSong, songs, playSong]);
 
+  useEffect(() => {
+    if (!audioRef.current) {
+      audioRef.current = new Audio();
+    }
+  }, []);
 
   useEffect(() => {
     if (!currentSong && songs.length > 0) {
@@ -52,19 +57,25 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   }, [songs, currentSong]);
   
   useEffect(() => {
-    if (audioRef.current && currentSong) {
+    const audio = audioRef.current;
+    if (audio && currentSong) {
+        let audioSrc = '';
         if(currentSong.url) {
-            audioRef.current.src = currentSong.url;
+            audioSrc = currentSong.url;
         } else {
             // For demo purposes, we don't have actual audio files for the initial songs
             // This will result in a 404, but allows the UI to function.
-             audioRef.current.src = `/api/music/${currentSong.id}.mp3`;
+             audioSrc = `/api/music/${currentSong.id}.mp3`;
+        }
+
+        if (audio.src !== audioSrc) {
+            audio.src = audioSrc;
         }
 
         if(isPlaying) {
-             audioRef.current.play().catch(e => console.error("Error playing audio:", e));
+             audio.play().catch(e => console.error("Error playing audio:", e));
         } else {
-            audioRef.current.pause();
+            audio.pause();
         }
     }
   }, [currentSong, isPlaying]);
@@ -84,22 +95,17 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     audio.addEventListener('timeupdate', setAudioTime);
     audio.addEventListener('ended', playNext);
     
-    // Play when switching to a new song that has a URL
-    if (isPlaying && currentSong?.url) {
-        audio.play().catch(e => console.error("Error playing audio:", e));
-    }
-
     return () => {
       audio.removeEventListener('loadedmetadata', setAudioData);
       audio.removeEventListener('timeupdate', setAudioTime);
       audio.removeEventListener('ended', playNext);
     }
-  }, [currentSong, isPlaying, playNext]);
+  }, [playNext]);
 
 
   const addSong = useCallback((song: Song) => {
     setSongs(prevSongs => {
-      if (prevSongs.some(s => s.id === song.id || (s.title && s.title.toLowerCase() === song.title.toLowerCase()))) {
+      if (prevSongs.some(s => s.id === song.id || (s.title && s.title.toLowerCase() === song.title.toLowerCase() && s.artist === song.artist))) {
         return prevSongs;
       }
       const newSongs = [...prevSongs, song];
@@ -112,12 +118,11 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   const togglePlayPause = useCallback(() => {
     if (currentSong) {
-      if (duration === 0 && !isPlaying && !currentSong.url) {
-        return;
+       if (audioRef.current?.src) {
+         setIsPlaying(prev => !prev);
       }
-      setIsPlaying(prev => !prev);
     }
-  }, [currentSong, isPlaying, duration]);
+  }, [currentSong]);
 
   const playPrevious = useCallback(() => {
     if (!currentSong || songs.length === 0) return;
@@ -135,7 +140,6 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <MusicContext.Provider value={{ songs, addSong, currentSong, isPlaying, playSong, togglePlayPause, playNext, playPrevious, seek, progress, duration }}>
-      <audio ref={audioRef} />
       {children}
     </MusicContext.Provider>
   );

@@ -31,7 +31,7 @@ export default function MusicSearch() {
   const [state, formAction] = useActionState(searchMusicByArtist, initialState);
   const { toast } = useToast();
   const { addSong, songs: librarySongs } = useMusic();
-  const [addedSongIds, setAddedSongIds] = useState<Set<string>>(new Set());
+  const [addedSongIds, setAddedSongIds] = useState<Set<string>>(() => new Set(librarySongs.map(s => s.id)));
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {

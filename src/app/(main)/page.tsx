@@ -16,11 +16,11 @@ function formatTime(seconds: number) {
 }
 
 export default function NowPlayingPage() {
-  const { currentSong, isPlaying, togglePlayPause, playNext, playPrevious, progress, duration } = useMusic();
+  const { currentSong, isPlaying, togglePlayPause, playNext, playPrevious, progress, duration, seek } = useMusic();
   
   if (!currentSong) {
     return (
-      <div className="flex h-full items-center justify-center text-center p-4">
+      <div className="flex h-full flex-grow items-center justify-center text-center p-4">
         <div>
           <h2 className="text-2xl font-bold">Welcome to SonicFlow</h2>
           <p className="text-muted-foreground">Select a song from your library to start listening.</p>
@@ -33,8 +33,8 @@ export default function NowPlayingPage() {
   }
 
   return (
-    <div className="container mx-auto max-w-md p-4">
-      <div className="flex flex-col items-center space-y-8 pt-8">
+    <div className="container mx-auto max-w-md p-4 flex flex-col h-full">
+      <div className="flex-grow flex flex-col items-center justify-center space-y-8">
         <div className="relative">
           <Image
             src={currentSong.albumArt}
@@ -57,7 +57,7 @@ export default function NowPlayingPage() {
         <div className="w-full space-y-4">
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground w-10">{formatTime(progress)}</span>
-            <Slider value={[progress]} max={duration} step={1} />
+            <Slider value={[progress]} max={duration || 1} step={1} onValueChange={(value) => seek(value[0])} />
             <span className="text-xs text-muted-foreground w-10 text-right">{formatTime(duration)}</span>
           </div>
 

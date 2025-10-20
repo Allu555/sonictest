@@ -46,8 +46,8 @@ export default function MusicPlayer() {
             <Button variant="ghost" size="icon" onClick={(e) => { e.preventDefault(); playPrevious(); }}>
               <SkipBack className="h-5 w-5" />
             </Button>
-            <Button variant="ghost" size="icon" onClick={(e) => { e.preventDefault(); togglePlayPause(); }} className="h-10 w-10 bg-primary/20 text-primary hover:bg-primary/30">
-              {isPlaying ? <Pause className="h-6 w-6 fill-primary" /> : <Play className="h-6 w-6 fill-primary" />}
+            <Button variant="ghost" size="icon" onClick={(e) => { e.preventDefault(); togglePlayPause(); }} className="h-10 w-10 bg-primary/20 text-primary hover:bg-primary/30 rounded-full">
+              {isPlaying ? <Pause className="h-6 w-6 fill-primary" /> : <Play className="h-6 w-6 fill-primary ml-1" />}
             </Button>
             <Button variant="ghost" size="icon" onClick={(e) => { e.preventDefault(); playNext(); }}>
               <SkipForward className="h-5 w-5" />
@@ -56,7 +56,7 @@ export default function MusicPlayer() {
         </Link>
         <div className="flex items-center gap-2 py-1">
             <span className="text-xs text-muted-foreground w-8">{formatTime(progress)}</span>
-            <Slider value={[progress]} max={duration} step={1} className="w-full" onValueChange={(value) => seek(value[0])} />
+            <Slider value={[progress]} max={duration || 1} step={1} className="w-full" onValueChange={(value) => seek(value[0])} />
             <span className="text-xs text-muted-foreground w-8 text-right">{formatTime(duration)}</span>
         </div>
       </div>

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import type { Playlist } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Plus, Sparkles, ListMusic } from 'lucide-react';
+import { Plus, Sparkles, ListMusic, Download } from 'lucide-react';
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { useMusic } from '@/hooks/use-music';
@@ -21,6 +21,11 @@ export default function PlaylistsPage() {
                     <Link href="/playlists/generate" aria-label="Generate AI Playlist">
                         <Button variant="outline" size="icon" className="border-primary text-primary hover:bg-primary/10 hover:text-primary">
                             <Sparkles className="h-5 w-5" />
+                        </Button>
+                    </Link>
+                    <Link href="/playlists/import" aria-label="Import Playlist">
+                        <Button variant="outline" size="icon">
+                            <Download className="h-5 w-5" />
                         </Button>
                     </Link>
                     <CreatePlaylistDialog>

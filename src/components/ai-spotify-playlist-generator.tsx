@@ -1,0 +1,106 @@
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
+import { useFormStatus } from "react-dom";
+import { createPlaylistFromTheme } from "@/app/actions/spotify";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { Download, Loader2, Plus } from "lucide-react";
+import type { SpotifyFormState } from "@/app/actions/spotify";
+import { useMusic } from "@/hooks/use-music";
+import Image from "next/image";
+import type { Song } from "@/lib/types";
+
+const initialState: SpotifyFormState = {
+  message: "",
+};
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending} className="w-full">
+      {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+      Import Playlist
+    </Button>
+  );
+}
+
+export default function AiSpotifyPlaylistGenerator() {
+  const [state, formAction] = useActionState(createPlaylistFromTheme, initialState);
+  const { toast } = useToast();
+  const { addSong, songs: librarySongs } = useMusic();
+  const [addedSongIds, setAddedSongIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    setAddedSongIds(new Set(librarySongs.map(s => s.id)));
+  }, [librarySongs]);
+
+  useEffect(() => {
+    if (state.message && (!state.songs || state.songs.length === 0)) {
+       toast({
+        title: "No results",
+        description: state.message,
+        variant: "destructive",
+      });
+    }
+  }, [state, toast]);
+
+  const handleAddSong = (song: Song) => {
+    addSong(song);
+    toast({
+        title: "Song Added!",
+        description: `${song.title} by ${song.artist} has been added to your library.`,
+    });
+  }
+
+  return (
+    <div className="container mx-auto max-w-md p-4 pt-20">
+      <Card className="shadow-2xl shadow-primary/5">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Download className="text-primary" />
+            Import a Playlist
+          </CardTitle>
+          <CardDescription>
+            Enter a theme, genre, or the name of a public playlist, and AI will generate a similar tracklist.
+          </CardDescription>
+        </CardHeader>
+        <form action={formAction}>
+          <CardContent>
+            <Input name="theme" placeholder="e.g., 'Today's Top Hits', 'Lofi Beats'" required />
+          </CardContent>
+          <CardFooter>
+            <SubmitButton />
+          </CardFooter>
+        </form>
+      </Card>
+
+      {state.songs && state.songs.length > 0 && (
+        <Card className="mt-6">
+            <CardHeader>
+                <CardTitle>Generated Playlist for '{state.theme}'</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div className="space-y-3">
+                    {state.songs.map((song) => (
+                        <div key={song.id} className="flex items-center gap-3 border-b border-border/50 pb-2 last:border-0">
+                            <Image src={song.albumArt} alt={song.album} width={40} height={40} className="rounded" data-ai-hint={song.albumArtHint} />
+                            <div className="flex-1 overflow-hidden">
+                                <p className="font-medium truncate">{song.title}</p>
+                                <p className="text-sm text-muted-foreground truncate">{song.artist}</p>
+                            </div>
+                            <Button size="sm" variant="outline" onClick={() => handleAddSong(song)} disabled={addedSongIds.has(song.id)}>
+                                <Plus className="mr-2 h-4 w-4" />
+                                {addedSongIds.has(song.id) ? 'Added' : 'Add'}
+                            </Button>
+                        </div>
+                    ))}
+                </div>
+            </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

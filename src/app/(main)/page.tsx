@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from 'next/image';
@@ -6,13 +7,11 @@ import AudioVisualizer from '@/components/audio-visualizer';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { SkipBack, SkipForward, Play, Pause, Repeat, Shuffle, Mic2, ListMusic, Volume2, Heart, Repeat1, Volume, Volume1, X } from 'lucide-react';
+import { SkipBack, SkipForward, Play, Pause, Repeat, Shuffle, Mic2, ListMusic, Volume2, Heart, Repeat1, Volume, Volume1 } from 'lucide-react';
 import React from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
-import type { Song } from '@/lib/types';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 function formatTime(seconds: number) {
@@ -20,21 +19,6 @@ function formatTime(seconds: number) {
     const remainingSeconds = Math.floor(seconds % 60);
     return `${minutes}:${String(remainingSeconds).padStart(2, '0')}`;
 }
-
-const QueueItem = ({ song, onPlay, isActive }: { song: Song, onPlay: (song: Song) => void, isActive: boolean }) => (
-    <div 
-      className={cn("flex items-center gap-4 p-2 rounded-lg hover:bg-accent transition-colors cursor-pointer", isActive && "bg-accent")} 
-      onClick={() => onPlay(song)}
-    >
-        <Image src={song.albumArt} alt={song.album} width={40} height={40} className="rounded" data-ai-hint={song.albumArtHint} />
-        <div className="flex-1 overflow-hidden">
-            <p className="font-medium truncate">{song.title}</p>
-            <p className="text-sm text-muted-foreground truncate">{song.artist}</p>
-        </div>
-        {isActive && <Play className="h-5 w-5 text-primary" />}
-    </div>
-);
-
 
 export default function NowPlayingPage() {
   const { 
@@ -52,15 +36,11 @@ export default function NowPlayingPage() {
     toggleRepeatMode,
     isShuffled,
     toggleShuffle,
-    currentQueue,
-    playSong,
-    toggleSongInPlaylist,
     isSongInPlaylist,
+    toggleSongInPlaylist,
     setShowLyrics,
     setShowQueue,
   } = useMusic();
-
-  const isMobile = useIsMobile();
   
   if (!currentSong) {
     return (

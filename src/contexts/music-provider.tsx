@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Song, Playlist } from '@/lib/types';
@@ -49,6 +50,14 @@ interface MusicContextType {
 }
 
 export const MusicContext = createContext<MusicContextType | undefined>(undefined);
+
+export const useMusic = () => {
+  const context = React.useContext(MusicContext);
+  if (!context) {
+    throw new Error('useMusic must be used within a MusicProvider');
+  }
+  return context;
+};
 
 export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const [allSongs, setAllSongs] = useState<Song[]>(initialSongs);

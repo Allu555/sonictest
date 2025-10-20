@@ -6,6 +6,7 @@ import { songs as initialSongs } from '@/lib/data';
 
 interface MusicContextType {
   songs: Song[];
+  setSongs: (songs: Song[]) => void;
   addSong: (song: Song) => void;
   currentSong: Song | null;
   isPlaying: boolean;
@@ -16,43 +17,116 @@ interface MusicContextType {
   seek: (time: number) => void;
   progress: number;
   duration: number;
+  volume: number;
+  setVolume: (volume: number) => void;
+  repeatMode: 'off' | 'one' | 'all';
+  toggleRepeatMode: () => void;
+  isShuffled: boolean;
+  toggleShuffle: () => void;
+  currentQueue: Song[];
 }
 
 export const MusicContext = createContext<MusicContextType | undefined>(undefined);
 
 export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
-  const [songs, setSongs] = useState<Song[]>(initialSongs);
+  const [allSongs, setAllSongs] = useState<Song[]>(initialSongs);
+  const [currentQueue, setCurrentQueue] = useState<Song[]>(initialSongs);
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const songsRef = useRef(songs);
+  const [volume, setVolumeState] = useState(1);
+  const [repeatMode, setRepeatMode] = useState<'off' | 'one' | 'all'>('off');
+  const [isShuffled, setIsShuffled] = useState(false);
+
+  const songsRef = useRef(allSongs);
   const currentSongRef = useRef(currentSong);
+  const queueRef = useRef(currentQueue);
+  const repeatModeRef = useRef(repeatMode);
 
   useEffect(() => {
-    songsRef.current = songs;
-  }, [songs]);
+    songsRef.current = allSongs;
+  }, [allSongs]);
 
   useEffect(() => {
     currentSongRef.current = currentSong;
   }, [currentSong]);
+
+   useEffect(() => {
+    queueRef.current = currentQueue;
+  }, [currentQueue]);
+
+  useEffect(() => {
+    repeatModeRef.current = repeatMode;
+  }, [repeatMode]);
 
   const playSong = useCallback((song: Song) => {
     setCurrentSong(song);
     setIsPlaying(true);
     setProgress(0);
   }, []);
-  
+
   const playNext = useCallback(() => {
-    const currentSongs = songsRef.current;
+    const queue = queueRef.current;
     const currentPlayingSong = currentSongRef.current;
 
-    if (!currentPlayingSong || currentSongs.length === 0) return;
-    const currentIndex = currentSongs.findIndex(s => s.id === currentPlayingSong.id);
-    const nextIndex = (currentIndex + 1) % currentSongs.length;
-    playSong(currentSongs[nextIndex]);
+    if (!currentPlayingSong || queue.length === 0) return;
+
+    if (repeatModeRef.current === 'one') {
+      if (audioRef.current) {
+        audioRef.current.currentTime = 0;
+        audioRef.current.play();
+      }
+      return;
+    }
+    
+    const currentIndex = queue.findIndex(s => s.id === currentPlayingSong.id);
+    const nextIndex = (currentIndex + 1);
+
+    if (nextIndex < queue.length) {
+      playSong(queue[nextIndex]);
+    } else if (repeatModeRef.current === 'all') {
+      playSong(queue[0]);
+    } else {
+      // End of queue
+      setIsPlaying(false);
+    }
   }, [playSong]);
+
+  const toggleShuffle = () => {
+    setIsShuffled(prev => {
+        const newIsShuffled = !prev;
+        if (newIsShuffled) {
+            const current = currentSongRef.current;
+            if (!current) {
+                setCurrentQueue([...allSongs].sort(() => Math.random() - 0.5));
+                return newIsShuffled;
+            };
+
+            const shuffled = [...allSongs.filter(s => s.id !== current.id)].sort(() => Math.random() - 0.5);
+            const newQueue = [current, ...shuffled];
+            setCurrentQueue(newQueue);
+
+        } else {
+            // When turning shuffle off, restore original order but keep current song
+            const current = currentSongRef.current;
+            setCurrentQueue(allSongs);
+            if (current) {
+               // We don't need to reorder the queue, just set it to all songs
+            }
+        }
+        return newIsShuffled;
+    });
+  };
+
+  const toggleRepeatMode = () => {
+    setRepeatMode(prev => {
+        if (prev === 'off') return 'all';
+        if (prev === 'all') return 'one';
+        return 'off';
+    });
+  };
 
   useEffect(() => {
     if (!audioRef.current) {
@@ -61,10 +135,11 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    if (!currentSong && songs.length > 0) {
-      setCurrentSong(songs[0]);
+    if (!currentSong && allSongs.length > 0) {
+        setCurrentSong(allSongs[0]);
+        setCurrentQueue(allSongs);
     }
-  }, [songs, currentSong]);
+  }, [allSongs, currentSong]);
   
   useEffect(() => {
     const audio = audioRef.current;
@@ -116,19 +191,22 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [playNext]);
 
-
   const addSong = useCallback((song: Song) => {
-    setSongs(prevSongs => {
+    setAllSongs(prevSongs => {
       if (prevSongs.some(s => s.id === song.id || (s.title && s.title.toLowerCase() === song.title.toLowerCase() && s.artist === song.artist))) {
         return prevSongs;
       }
       const newSongs = [...prevSongs, song];
       if (!currentSongRef.current) {
         setCurrentSong(song);
+        setCurrentQueue(newSongs);
+      }
+      if (!isShuffled) {
+        setCurrentQueue(newSongs);
       }
       return newSongs;
     });
-  }, []);
+  }, [isShuffled]);
 
   const togglePlayPause = useCallback(() => {
     if (currentSong) {
@@ -139,12 +217,16 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   }, [currentSong]);
 
   const playPrevious = useCallback(() => {
-    const currentSongs = songsRef.current;
+    const queue = queueRef.current;
     const currentPlayingSong = currentSongRef.current;
-    if (!currentPlayingSong || currentSongs.length === 0) return;
-    const currentIndex = currentSongs.findIndex(s => s.id === currentPlayingSong.id);
-    const prevIndex = (currentIndex - 1 + currentSongs.length) % currentSongs.length;
-    playSong(currentSongs[prevIndex]);
+    if (!currentPlayingSong || queue.length === 0) return;
+    const currentIndex = queue.findIndex(s => s.id === currentPlayingSong.id);
+    if (audioRef.current && audioRef.current.currentTime > 3) {
+      audioRef.current.currentTime = 0;
+      return;
+    }
+    const prevIndex = (currentIndex - 1 + queue.length) % queue.length;
+    playSong(queue[prevIndex]);
   }, [playSong]);
   
   const seek = useCallback((time: number) => {
@@ -154,8 +236,35 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, []);
 
+  const setVolume = useCallback((vol: number) => {
+      if(audioRef.current && isFinite(vol)) {
+          audioRef.current.volume = vol;
+          setVolumeState(vol);
+      }
+  }, []);
+
   return (
-    <MusicContext.Provider value={{ songs, addSong, currentSong, isPlaying, playSong, togglePlayPause, playNext, playPrevious, seek, progress, duration }}>
+    <MusicContext.Provider value={{ 
+        songs: allSongs, 
+        setSongs: setAllSongs,
+        addSong, 
+        currentSong, 
+        isPlaying, 
+        playSong, 
+        togglePlayPause, 
+        playNext, 
+        playPrevious, 
+        seek, 
+        progress, 
+        duration,
+        volume,
+        setVolume,
+        repeatMode,
+        toggleRepeatMode,
+        isShuffled,
+        toggleShuffle,
+        currentQueue,
+    }}>
       {children}
     </MusicContext.Provider>
   );

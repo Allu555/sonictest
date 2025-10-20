@@ -20,15 +20,15 @@ export default function MusicPlayer() {
 
   if (!currentSong) {
     return (
-      <div className="flex h-20 items-center justify-center border-t border-border bg-card/80 backdrop-blur-sm">
+      <div className="flex h-24 md:h-20 items-center justify-center border-t border-border bg-card/80 backdrop-blur-sm md:rounded-lg md:border">
         <p className="text-muted-foreground">No song playing</p>
       </div>
     );
   }
 
   return (
-    <div className="border-t border-border bg-card/80 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-md flex-col px-4 pt-2">
+    <div className="border-t border-border bg-card/80 backdrop-blur-sm md:rounded-lg md:border">
+      <div className="mx-auto flex max-w-full flex-col px-4 pt-2">
         <Link href="/" className="flex items-center gap-4">
           <Image
             src={currentSong.albumArt}

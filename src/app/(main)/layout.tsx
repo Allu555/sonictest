@@ -2,6 +2,7 @@ import { SidebarProvider, Sidebar, SidebarTrigger, SidebarInset } from '@/compon
 import BottomNav from '@/components/bottom-nav';
 import MusicPlayer from '@/components/music-player';
 import { MusicProvider } from '@/contexts/music-provider';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function MainLayout({
   children,
@@ -23,7 +24,7 @@ export default function MainLayout({
               {children}
             </SidebarInset>
           </main>
-          <div className="fixed bottom-0 left-0 right-0 z-40 md:left-[3rem] md:pl-2">
+          <div className="fixed bottom-0 left-0 right-0 z-40 md:left-[3rem] md:bottom-2 md:right-2">
             <MusicPlayer />
           </div>
         </div>

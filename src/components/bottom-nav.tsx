@@ -57,8 +57,8 @@ export default function BottomNav() {
   
   if (isMobile) {
     return (
-        <nav className="bg-card border-t border-border fixed bottom-20 left-0 right-0 z-30 md:hidden">
-            <div className="mx-auto grid h-16 max-w-md grid-cols-5 items-center justify-around">
+        <nav className="bg-card border-t border-border fixed bottom-0 left-0 right-0 z-30 md:hidden h-16">
+            <div className="mx-auto grid h-full max-w-md grid-cols-5 items-center justify-around">
                 {navItems.map((item) => <NavLink key={item.href} item={item} isMobile={true} />)}
             </div>
         </nav>

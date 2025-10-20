@@ -12,8 +12,6 @@ import type { SearchFormState } from "@/app/actions/music";
 import { useMusic } from "@/hooks/use-music";
 import Image from "next/image";
 import type { Song } from "@/lib/types";
-import { cn } from "@/lib/utils";
-import { Label } from "@/components/ui/label";
 
 const initialState: SearchFormState = {
   message: "",
@@ -57,6 +55,10 @@ export default function MusicSearch() {
         description: `${song.title} by ${song.artist} has been added to your library.`,
     });
   }
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
@@ -135,18 +137,17 @@ export default function MusicSearch() {
             </CardDescription>
         </CardHeader>
         <CardContent>
-              <Button onClick={() => fileInputRef.current?.click()} className="w-full">
+              <Button onClick={handleUploadClick} className="w-full">
                   <UploadCloud className="mr-2 h-4 w-4" />
                   Choose Files
               </Button>
               <Input
                 ref={fileInputRef}
-                id="music-upload"
                 type="file"
                 accept="audio/*"
                 onChange={handleFileChange}
                 multiple
-                className="sr-only"
+                className="hidden"
               />
         </CardContent>
       </Card>

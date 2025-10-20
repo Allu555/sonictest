@@ -65,36 +65,37 @@ export default function NowPlayingPage() {
   };
 
   return (
-    <div className="container mx-auto p-4 flex flex-col md:flex-row items-center justify-center gap-12 h-full">
-      <div className="flex-shrink-0 relative mt-8 md:mt-0">
+    <div className="container mx-auto p-4 flex flex-col items-center justify-center gap-8 h-full">
+      <div className="flex-shrink-0 relative mt-8">
           <Image
             src={currentSong.albumArt}
             alt={currentSong.album}
-            width={400}
-            height={400}
-            className="rounded-lg shadow-2xl shadow-primary/10 w-64 h-64 md:w-[400px] md:h-[400px]"
+            width={300}
+            height={300}
+            className="rounded-lg shadow-2xl shadow-primary/10 w-64 h-64 sm:w-80 sm:h-80"
             data-ai-hint={currentSong.albumArtHint}
             priority
           />
       </div>
 
-      <div className="w-full max-w-md flex flex-col space-y-6">
-        <div className="w-full text-center md:text-left">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{currentSong.title}</h1>
-          <p className="text-lg md:text-xl text-muted-foreground">{currentSong.artist}</p>
+      <div className="w-full max-w-sm flex flex-col space-y-6">
+        <div className="w-full text-center">
+          <h1 className="text-2xl font-bold tracking-tight">{currentSong.title}</h1>
+          <p className="text-lg text-muted-foreground">{currentSong.artist}</p>
         </div>
         
         <AudioVisualizer isPlaying={isPlaying} />
 
-        <div className="w-full space-y-4">
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground w-10">{formatTime(progress)}</span>
-            <Slider value={[progress]} max={duration || 1} step={1} onValueChange={(value) => seek(value[0])} />
-            <span className="text-xs text-muted-foreground w-10 text-right">{formatTime(duration)}</span>
+        <div className="w-full space-y-2">
+          <Slider value={[progress]} max={duration || 1} step={1} onValueChange={(value) => seek(value[0])} />
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">{formatTime(progress)}</span>
+            <span className="text-xs text-muted-foreground">{formatTime(duration)}</span>
           </div>
+        </div>
 
-          <div className="flex items-center justify-center gap-4">
-            <Button variant="ghost" size="icon" onClick={toggleShuffle} className={cn(isShuffled && "text-primary")}>
+        <div className="flex items-center justify-center gap-2">
+            <Button variant="ghost" size="icon" onClick={toggleShuffle} className={cn("text-muted-foreground", isShuffled && "text-primary")}>
               <Shuffle className="h-5 w-5" />
             </Button>
             <Button variant="ghost" size="icon" onClick={playPrevious}>
@@ -106,17 +107,17 @@ export default function NowPlayingPage() {
             <Button variant="ghost" size="icon" onClick={playNext}>
               <SkipForward className="h-6 w-6" />
             </Button>
-            <Button variant="ghost" size="icon" onClick={toggleRepeatMode} className={cn(repeatMode !== 'off' && "text-primary")}>
+            <Button variant="ghost" size="icon" onClick={toggleRepeatMode} className={cn("text-muted-foreground", repeatMode !== 'off' && "text-primary")}>
                 {repeatMode === 'one' ? <Repeat1 className="h-5 w-5" /> : <Repeat className="h-5 w-5" />}
             </Button>
-          </div>
+        </div>
 
-          <div className="flex items-center justify-between text-muted-foreground pt-4">
+        <div className="flex items-center justify-between text-muted-foreground pt-2">
             <Popover>
                 <PopoverTrigger asChild>
                     <Button variant="ghost" size="icon"><VolumeIcon className="h-5 w-5" /></Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-auto p-2 h-32" align="start">
+                <PopoverContent className="w-auto p-2 h-32">
                       <Slider 
                         defaultValue={[volume]} 
                         max={1} 
@@ -126,12 +127,11 @@ export default function NowPlayingPage() {
                       />
                   </PopoverContent>
             </Popover>
-              <Button variant="ghost" size="icon" onClick={handleLikeClick} className={cn("text-muted-foreground", isLiked && "text-primary")}>
+            <Button variant="ghost" size="icon" onClick={handleLikeClick} className={cn("text-muted-foreground", isLiked && "text-primary")}>
                 <Heart className={cn("h-5 w-5", isLiked && "fill-primary")} />
-              </Button>
+            </Button>
             <Button variant="ghost" size="icon" onClick={() => setShowLyrics(true)}><Mic2 className="h-5 w-5" /></Button>
             <Button variant="ghost" size="icon" onClick={() => setShowQueue(true)}><ListMusic className="h-5 w-5" /></Button>
-          </div>
         </div>
       </div>
     </div>

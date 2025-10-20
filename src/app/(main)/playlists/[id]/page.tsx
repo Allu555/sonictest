@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import { useParams } from 'next/navigation';
-import { playlists } from '@/lib/data';
 import type { Song } from '@/lib/types';
 import { useMusic } from '@/hooks/use-music';
 import { Button } from '@/components/ui/button';
@@ -13,8 +12,8 @@ import { ArrowLeft } from 'lucide-react';
 
 export default function PlaylistDetailPage() {
     const params = useParams();
+    const { playlists, playSong } = useMusic();
     const playlist = playlists.find(p => p.id === params.id);
-    const { playSong } = useMusic();
 
     if (!playlist) {
         return <div className="text-center p-8">Playlist not found.</div>;

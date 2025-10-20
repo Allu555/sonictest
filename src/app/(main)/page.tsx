@@ -54,11 +54,6 @@ export default function NowPlayingPage() {
     currentQueue,
     playSong
   } = useMusic();
-  const [likes, setLikes] = useState(0);
-
-  const handleLike = () => {
-    setLikes(prevLikes => prevLikes + 1);
-  };
   
   if (!currentSong) {
     return (
@@ -132,10 +127,11 @@ export default function NowPlayingPage() {
                     <Slider defaultValue={[volume]} max={1} step={0.1} onValueChange={(value) => setVolume(value[0])}/>
                 </PopoverContent>
             </Popover>
-              <button onClick={handleLike} className="flex items-center gap-1 text-muted-foreground hover:text-primary transition-colors">
-                <Heart className={cn("h-5 w-5", likes > 0 && 'fill-red-500 text-red-500')} />
-                {likes > 0 && <span className="text-sm font-bold">{likes}</span>}
-              </button>
+              <Link href="/library">
+                <Button variant="ghost" size="icon" className="text-muted-foreground">
+                  <Heart className="h-5 w-5" />
+                </Button>
+              </Link>
             <Sheet>
                 <SheetTrigger asChild>
                     <Button variant="ghost" size="icon"><Mic2 className="h-5 w-5" /></Button>

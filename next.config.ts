@@ -36,10 +36,10 @@ const nextConfig: NextConfig = {
         config.resolve.fallback = {
             ...config.resolve.fallback,
             "fs": false,
+            "react-native-fs": false,
         };
     }
-    // Ignore 'react-native-fs' dependency
-    config.externals.push('react-native-fs');
+    
     return config;
   }
 };

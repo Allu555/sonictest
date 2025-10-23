@@ -3,7 +3,6 @@
 
 import type { Song, Playlist } from '@/lib/types';
 import React, { createContext, useState, useCallback, useEffect, useRef } from 'react';
-import { songs as initialSongs } from '@/lib/data';
 
 const LIKED_SONGS_PLAYLIST_ID = 'liked-songs';
 
@@ -62,9 +61,9 @@ export const useMusic = () => {
 };
 
 export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
-  const [allSongs, setAllSongs] = useState<Song[]>(initialSongs);
+  const [allSongs, setAllSongs] = useState<Song[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>(initialPlaylists);
-  const [currentQueue, setCurrentQueue] = useState<Song[]>(initialSongs);
+  const [currentQueue, setCurrentQueue] = useState<Song[]>([]);
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -75,6 +74,8 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const [isShuffled, setIsShuffled] = useState(false);
   const [showLyrics, setShowLyrics] = useState(false);
   const [showQueue, setShowQueue] = useState(false);
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
+
 
   const songsRef = useRef(allSongs);
   const currentSongRef = useRef(currentSong);
@@ -87,8 +88,48 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const sourceRef = useRef<MediaElementAudioSourceNode>();
 
   useEffect(() => {
+    try {
+        const storedSongs = localStorage.getItem('sonicflow-songs');
+        const storedPlaylists = localStorage.getItem('sonicflow-playlists');
+        if (storedSongs) {
+            setAllSongs(JSON.parse(storedSongs));
+        }
+        if (storedPlaylists) {
+            setPlaylists(JSON.parse(storedPlaylists));
+        }
+    } catch (error) {
+        console.error("Failed to load data from localStorage", error);
+    }
+    setIsDataLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (isDataLoaded) {
+      try {
+        localStorage.setItem('sonicflow-songs', JSON.stringify(allSongs));
+      } catch (error) {
+        console.error("Failed to save songs to localStorage", error);
+      }
+    }
+  }, [allSongs, isDataLoaded]);
+
+  useEffect(() => {
+    if (isDataLoaded) {
+       try {
+        localStorage.setItem('sonicflow-playlists', JSON.stringify(playlists));
+      } catch (error) {
+        console.error("Failed to save playlists to localStorage", error);
+      }
+    }
+  }, [playlists, isDataLoaded]);
+
+  useEffect(() => {
     songsRef.current = allSongs;
-  }, [allSongs]);
+    // Set initial queue
+    if(isDataLoaded && !isShuffled) {
+      setCurrentQueue(allSongs);
+    }
+  }, [allSongs, isDataLoaded, isShuffled]);
 
   useEffect(() => {
     currentSongRef.current = currentSong;
@@ -392,3 +433,5 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     </MusicContext.Provider>
   );
 };
+
+    

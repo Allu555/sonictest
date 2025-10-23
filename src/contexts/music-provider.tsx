@@ -81,19 +81,23 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const playlistsQuery = useMemoFirebase(() =>
     user ? collection(firestore, 'users', user.uid, 'playlists') : null
   , [firestore, user]);
-  const { data: playlistsData } = useCollection<Omit<Playlist, 'songs'>>(playlistsQuery) || {};
+  const { data: playlistsData } = useCollection<Omit<Playlist, 'songs'>>(playlistsQuery);
 
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   
   useEffect(() => {
-      if (playlistsData && allSongs) {
+      if (playlistsData) {
           const likedSongsPlaylistExists = playlistsData.some(p => p.id === LIKED_SONGS_PLAYLIST_ID);
+          
+          const getSongsForPlaylist = (p: Omit<Playlist, 'songs'> & { songIds?: string[] }): Song[] => {
+            return (p.songIds || []).map(songId => allSongs.find(s => s.id === songId)).filter(Boolean) as Song[];
+          }
 
-          const fullPlaylists = playlistsData.map(p => {
-              const playlistSongs = (p.songIds || []).map(songId => allSongs.find(s => s.id === songId)).filter(Boolean) as Song[];
-              return { ...p, songs: playlistSongs };
-          });
-
+          const fullPlaylists = playlistsData.map(p => ({
+              ...p,
+              songs: getSongsForPlaylist(p)
+          }));
+          
           if (!likedSongsPlaylistExists && user) {
               const likedSongsDoc = doc(firestore, 'users', user!.uid, 'playlists', LIKED_SONGS_PLAYLIST_ID);
               setDocumentNonBlocking(likedSongsDoc, { id: LIKED_SONGS_PLAYLIST_ID, name: 'Liked Songs', description: 'Your favorite tracks', songIds: [] }, { merge: true });
@@ -127,8 +131,11 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     songsRef.current = allSongs;
-  }, [allSongs]);
-
+    if (!currentSong) {
+      setCurrentQueue(isShuffled ? [...allSongs].sort(() => Math.random() - 0.5) : allSongs);
+    }
+  }, [allSongs, isShuffled, currentSong]);
+  
   useEffect(() => {
     currentSongRef.current = currentSong;
   }, [currentSong]);
@@ -225,20 +232,6 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
       analyserRef.current.connect(audioContextRef.current.destination);
     }
   }, []);
-
-  useEffect(() => {
-    if (allSongs.length === 0) {
-        setCurrentSong(null);
-        setCurrentQueue([]);
-        setIsPlaying(false);
-        if(audioRef.current) {
-            audioRef.current.pause();
-            audioRef.current.src = '';
-        }
-    } else if (!currentSong && !isShuffled) {
-      setCurrentQueue(allSongs);
-    }
-  }, [allSongs, currentSong, isShuffled]);
   
   useEffect(() => {
     const audio = audioRef.current;
@@ -347,10 +340,11 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         newSongIds = (playlist.songIds || []).filter(id => id !== song.id);
     } else {
         newSongIds = [...(playlist.songIds || []), song.id];
+        addSong(song);
     }
     setDocumentNonBlocking(playlistRef, { songIds: newSongIds }, { merge: true });
 
-  }, [user, firestore, playlists]);
+  }, [user, firestore, playlists, addSong]);
 
 
   const togglePlayPause = useCallback(() => {

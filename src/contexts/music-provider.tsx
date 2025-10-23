@@ -48,6 +48,7 @@ interface MusicContextType {
   showQueue: boolean;
   setShowQueue: React.Dispatch<React.SetStateAction<boolean>>;
   audioRef: React.RefObject<HTMLAudioElement>;
+  analyserRef: React.RefObject<AnalyserNode | undefined>;
 }
 
 export const MusicContext = createContext<MusicContextType | undefined>(undefined);
@@ -79,6 +80,11 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const currentSongRef = useRef(currentSong);
   const queueRef = useRef(currentQueue);
   const repeatModeRef = useRef(repeatMode);
+
+  // Audio visualizer refs
+  const audioContextRef = useRef<AudioContext>();
+  const analyserRef = useRef<AnalyserNode>();
+  const sourceRef = useRef<MediaElementAudioSourceNode>();
 
   useEffect(() => {
     songsRef.current = allSongs;
@@ -175,6 +181,16 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     if (!audioRef.current) {
       audioRef.current = new Audio();
       audioRef.current.crossOrigin = 'anonymous';
+
+      // Setup audio context for visualizer
+      const audioEl = audioRef.current;
+      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      analyserRef.current = audioContextRef.current.createAnalyser();
+      analyserRef.current.fftSize = 256;
+      
+      sourceRef.current = audioContextRef.current.createMediaElementSource(audioEl);
+      sourceRef.current.connect(analyserRef.current);
+      analyserRef.current.connect(audioContextRef.current.destination);
     }
   }, []);
 
@@ -214,6 +230,10 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
              audio.play().catch(e => console.error("Error playing audio:", e));
         } else {
             audio.pause();
+        }
+
+        if (audioContextRef.current?.state === 'suspended') {
+            audioContextRef.current.resume();
         }
     } else if (audio && !currentSong) {
         audio.pause();
@@ -366,6 +386,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         showQueue,
         setShowQueue,
         audioRef,
+        analyserRef,
     }}>
       {children}
     </MusicContext.Provider>

@@ -8,37 +8,19 @@ const NUM_BARS = 40;
 
 interface AudioVisualizerProps {
   isPlaying: boolean;
-  audioRef: React.RefObject<HTMLAudioElement>;
+  analyserRef: React.RefObject<AnalyserNode | undefined>;
 }
 
-export default function AudioVisualizer({ isPlaying, audioRef }: AudioVisualizerProps) {
+export default function AudioVisualizer({ isPlaying, analyserRef }: AudioVisualizerProps) {
   const [barHeights, setBarHeights] = useState<number[]>(new Array(NUM_BARS).fill(4));
   const animationFrameId = useRef<number>();
-  const audioContextRef = useRef<AudioContext>();
-  const analyserRef = useRef<AnalyserNode>();
-  const sourceRef = useRef<MediaElementAudioSourceNode>();
-  const isInitialized = useRef(false);
 
   useEffect(() => {
-    const audioEl = audioRef.current;
-    if (!audioEl) return;
-
-    const setupAudioContext = () => {
-      if (isInitialized.current) return;
-
-      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
-      analyserRef.current = audioContextRef.current.createAnalyser();
-      analyserRef.current.fftSize = 256;
-      
-      sourceRef.current = audioContextRef.current.createMediaElementSource(audioEl);
-      sourceRef.current.connect(analyserRef.current);
-      analyserRef.current.connect(audioContextRef.current.destination);
-
-      isInitialized.current = true;
-    };
-    
     const animate = () => {
-      if (!analyserRef.current) return;
+      if (!analyserRef.current) {
+        if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
+        return;
+      }
       const bufferLength = analyserRef.current.frequencyBinCount;
       const dataArray = new Uint8Array(bufferLength);
       analyserRef.current.getByteFrequencyData(dataArray);
@@ -61,10 +43,6 @@ export default function AudioVisualizer({ isPlaying, audioRef }: AudioVisualizer
     };
 
     if (isPlaying) {
-      if (audioContextRef.current?.state === 'suspended') {
-        audioContextRef.current.resume();
-      }
-      setupAudioContext();
       animate();
     } else {
       if (animationFrameId.current) {
@@ -79,16 +57,7 @@ export default function AudioVisualizer({ isPlaying, audioRef }: AudioVisualizer
         cancelAnimationFrame(animationFrameId.current);
       }
     };
-  }, [isPlaying, audioRef]);
-  
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      sourceRef.current?.disconnect();
-      analyserRef.current?.disconnect();
-      // Do not close the audio context, as it's shared
-    }
-  }, []);
+  }, [isPlaying, analyserRef]);
 
 
   return (

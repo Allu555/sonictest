@@ -17,24 +17,24 @@ export default function AudioVisualizer({ isPlaying, audioRef }: AudioVisualizer
   const audioContextRef = useRef<AudioContext>();
   const analyserRef = useRef<AnalyserNode>();
   const sourceRef = useRef<MediaElementAudioSourceNode>();
+  const isInitialized = useRef(false);
 
   useEffect(() => {
     const audioEl = audioRef.current;
     if (!audioEl) return;
 
     const setupAudioContext = () => {
-      if (!audioContextRef.current) {
-        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
-      }
-      if (!analyserRef.current) {
-        analyserRef.current = audioContextRef.current.createAnalyser();
-        analyserRef.current.fftSize = 256;
-      }
-      if (!sourceRef.current) {
-        sourceRef.current = audioContextRef.current.createMediaElementSource(audioEl);
-        sourceRef.current.connect(analyserRef.current);
-        analyserRef.current.connect(audioContextRef.current.destination);
-      }
+      if (isInitialized.current) return;
+
+      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      analyserRef.current = audioContextRef.current.createAnalyser();
+      analyserRef.current.fftSize = 256;
+      
+      sourceRef.current = audioContextRef.current.createMediaElementSource(audioEl);
+      sourceRef.current.connect(analyserRef.current);
+      analyserRef.current.connect(audioContextRef.current.destination);
+
+      isInitialized.current = true;
     };
     
     const animate = () => {
@@ -86,6 +86,7 @@ export default function AudioVisualizer({ isPlaying, audioRef }: AudioVisualizer
     return () => {
       sourceRef.current?.disconnect();
       analyserRef.current?.disconnect();
+      // Do not close the audio context, as it's shared
     }
   }, []);
 

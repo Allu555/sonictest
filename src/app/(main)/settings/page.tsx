@@ -2,6 +2,7 @@
 
 import { Bell, ChevronRight, Moon, Palette, Shield } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
+import { useTheme } from 'next-themes';
 
 const settingsItems = [
     { icon: Bell, title: 'Notifications', description: 'Manage push notifications' },
@@ -10,6 +11,13 @@ const settingsItems = [
 ];
 
 export default function SettingsPage() {
+    const { theme, setTheme } = useTheme();
+    const isDarkMode = theme === 'dark';
+
+    const toggleTheme = () => {
+        setTheme(isDarkMode ? 'light' : 'dark');
+    };
+
     return (
         <div className="container mx-auto max-w-md p-4">
             <h1 className="text-3xl font-bold tracking-tight mb-6">Settings</h1>
@@ -20,10 +28,12 @@ export default function SettingsPage() {
                             <Moon className="text-muted-foreground" />
                             <div>
                                 <p className="font-medium">Dark Mode</p>
-                                <p className="text-sm text-muted-foreground">Currently enabled</p>
+                                <p className="text-sm text-muted-foreground">
+                                    {isDarkMode ? 'Enabled' : 'Disabled'}
+                                </p>
                             </div>
                         </div>
-                        <Switch checked={true} disabled aria-readonly="true" />
+                        <Switch checked={isDarkMode} onCheckedChange={toggleTheme} />
                     </div>
                 </div>
                 

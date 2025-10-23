@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from 'next/image';
@@ -5,7 +6,7 @@ import { artists, albums } from '@/lib/data';
 import type { Song, Artist, Album } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { useMusic } from '@/hooks/use-music';
+import { useMusic } from '@/contexts/music-provider';
 import { DeviceMusicUploader } from '@/components/device-music-uploader';
 import { Button } from '@/components/ui/button';
 import { Trash2 } from 'lucide-react';
@@ -81,7 +82,7 @@ function SongItem({ song, onPlay, onDelete }: { song: Song, onPlay: (song: Song)
                 <p className="text-sm text-muted-foreground truncate">{song.artist}</p>
             </div>
              <p className="text-sm text-muted-foreground">
-                {Math.floor(song.duration / 60)}:{String(song.duration % 60).padStart(2, '0')}
+                {Math.floor(song.duration / 60)}:{String(Math.floor(song.duration % 60)).padStart(2, '0')}
             </p>
             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => onDelete(e, song.id, song.title)}>
                 <Trash2 className="h-4 w-4" />

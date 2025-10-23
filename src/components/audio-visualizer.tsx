@@ -72,16 +72,13 @@ export default function AudioVisualizer({ isPlaying, analyserRef }: AudioVisuali
         <div
             key={i}
             className={cn(
-                'w-1 bg-primary/80 rounded-full animate-bar-wave'
+                'w-1 bg-primary/80'
             )}
             style={{
                 height: `${height}px`,
-                animationDelay: `${i * 15}ms`,
-                animationDuration: '1.2s'
             }}
         />
       ))}
     </div>
   );
 }
-

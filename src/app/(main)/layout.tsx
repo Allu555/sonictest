@@ -72,7 +72,7 @@ const LyricsSheet = () => {
                     }
                 } catch (e: any) {
                     console.error("Failed to fetch lyrics:", e);
-                    setError("Failed to load lyrics. Please try again in a moment.");
+                    setError("Could not load lyrics. The service may be temporarily unavailable.");
                     setLyrics([]);
                 } finally {
                     setIsLoading(false);

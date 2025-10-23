@@ -1,8 +1,10 @@
+
 "use client";
 
 import { Bell, ChevronRight, Moon, Palette, Shield } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { useTheme } from 'next-themes';
+import { useEffect, useState } from 'react';
 
 const settingsItems = [
     { icon: Bell, title: 'Notifications', description: 'Manage push notifications' },
@@ -12,11 +14,21 @@ const settingsItems = [
 
 export default function SettingsPage() {
     const { theme, setTheme } = useTheme();
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
     const isDarkMode = theme === 'dark';
 
     const toggleTheme = () => {
         setTheme(isDarkMode ? 'light' : 'dark');
     };
+
+    if (!mounted) {
+        return null; 
+    }
 
     return (
         <div className="container mx-auto max-w-md p-4">

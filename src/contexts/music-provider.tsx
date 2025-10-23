@@ -127,10 +127,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     songsRef.current = allSongs;
-    if (!isShuffled) {
-      setCurrentQueue(allSongs);
-    }
-  }, [allSongs, isShuffled]);
+  }, [allSongs]);
 
   useEffect(() => {
     currentSongRef.current = currentSong;
@@ -238,8 +235,10 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
             audioRef.current.pause();
             audioRef.current.src = '';
         }
+    } else if (!currentSong && !isShuffled) {
+      setCurrentQueue(allSongs);
     }
-  }, [allSongs]);
+  }, [allSongs, currentSong, isShuffled]);
   
   useEffect(() => {
     const audio = audioRef.current;

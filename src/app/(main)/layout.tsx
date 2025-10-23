@@ -51,6 +51,7 @@ const LyricsSheet = () => {
     const { showLyrics, setShowLyrics, currentSong, progress } = useMusic();
     const [lyrics, setLyrics] = useState<LyricLine[] | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     const [activeLineIndex, setActiveLineIndex] = useState(-1);
     const activeLineRef = useRef<HTMLParagraphElement>(null);
     const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -59,12 +60,18 @@ const LyricsSheet = () => {
         if (showLyrics && currentSong) {
             const fetchLyrics = async () => {
                 setIsLoading(true);
+                setError(null);
                 setLyrics(null);
                 try {
                     const result = await getLyrics({ title: currentSong.title, artist: currentSong.artist });
-                    setLyrics(result.lyrics || []);
-                } catch (error) {
-                    console.error("Failed to fetch lyrics:", error);
+                    if (result.lyrics && result.lyrics.length > 0) {
+                        setLyrics(result.lyrics);
+                    } else {
+                        setLyrics([]);
+                    }
+                } catch (e: any) {
+                    console.error("Failed to fetch lyrics:", e);
+                    setError("Failed to load lyrics. Please try again in a moment.");
                     setLyrics([]);
                 } finally {
                     setIsLoading(false);
@@ -127,9 +134,14 @@ const LyricsSheet = () => {
                                 {line.text}
                             </p>
                         ))}
-                        {!isLoading && (!lyrics || lyrics.length === 0) && (
+                         {!isLoading && !error && (!lyrics || lyrics.length === 0) && (
                             <p className="text-center text-muted-foreground text-base pt-10">
                                 No synchronized lyrics available for this song.
+                            </p>
+                        )}
+                        {!isLoading && error && (
+                            <p className="text-center text-destructive text-base pt-10">
+                                {error}
                             </p>
                         )}
                     </div>

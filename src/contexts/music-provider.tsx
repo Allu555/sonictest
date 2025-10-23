@@ -47,6 +47,7 @@ interface MusicContextType {
   setShowLyrics: React.Dispatch<React.SetStateAction<boolean>>;
   showQueue: boolean;
   setShowQueue: React.Dispatch<React.SetStateAction<boolean>>;
+  audioRef: React.RefObject<HTMLAudioElement>;
 }
 
 export const MusicContext = createContext<MusicContextType | undefined>(undefined);
@@ -173,6 +174,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     if (!audioRef.current) {
       audioRef.current = new Audio();
+      audioRef.current.crossOrigin = 'anonymous';
     }
   }, []);
 
@@ -363,6 +365,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         setShowLyrics,
         showQueue,
         setShowQueue,
+        audioRef,
     }}>
       {children}
     </MusicContext.Provider>

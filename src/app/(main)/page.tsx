@@ -39,6 +39,7 @@ export default function NowPlayingPage() {
     toggleSongInPlaylist,
     setShowLyrics,
     setShowQueue,
+    audioRef,
   } = useMusic();
   
   if (!currentSong) {
@@ -84,7 +85,7 @@ export default function NowPlayingPage() {
           <p className="text-lg text-muted-foreground">{currentSong.artist}</p>
         </div>
         
-        <AudioVisualizer isPlaying={isPlaying} />
+        <AudioVisualizer isPlaying={isPlaying} audioRef={audioRef} />
 
         <div className="w-full space-y-2">
           <Slider value={[progress]} max={duration || 1} step={1} onValueChange={(value) => seek(value[0])} />

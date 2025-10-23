@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 
-const NUM_BARS = 40;
+const NUM_BARS = 60;
 
 interface AudioVisualizerProps {
   isPlaying: boolean;
@@ -12,7 +12,7 @@ interface AudioVisualizerProps {
 }
 
 export default function AudioVisualizer({ isPlaying, analyserRef }: AudioVisualizerProps) {
-  const [barHeights, setBarHeights] = useState<number[]>(new Array(NUM_BARS).fill(4));
+  const [barHeights, setBarHeights] = useState<number[]>(new Array(NUM_BARS).fill(2));
   const animationFrameId = useRef<number>();
 
   useEffect(() => {
@@ -33,8 +33,9 @@ export default function AudioVisualizer({ isPlaying, analyserRef }: AudioVisuali
           sum += dataArray[i * barWidth + j];
         }
         let avg = sum / barWidth;
-        // Scale the height: map 0-255 to 4-48
-        const height = Math.max(4, (avg / 255) * 48); 
+        // Apply a logarithmic scale to make it look more realistic
+        // and map the 0-255 range to a pixel height.
+        const height = Math.max(2, Math.pow(avg / 255, 2) * 48); 
         newBarHeights.push(height);
       }
       setBarHeights(newBarHeights);
@@ -49,7 +50,7 @@ export default function AudioVisualizer({ isPlaying, analyserRef }: AudioVisuali
         cancelAnimationFrame(animationFrameId.current);
       }
       // Reset bars to a minimal height when not playing
-      setBarHeights(new Array(NUM_BARS).fill(4));
+      setBarHeights(new Array(NUM_BARS).fill(2));
     }
 
     return () => {
@@ -61,10 +62,10 @@ export default function AudioVisualizer({ isPlaying, analyserRef }: AudioVisuali
 
 
   return (
-    <div className="flex h-12 w-full items-end justify-center gap-1">
+    <div className="flex h-12 w-full items-end justify-center gap-px">
       {barHeights.map((height, i) => (
         <div key={i} className={cn(
-          'w-1 rounded-full bg-primary/50 transition-all duration-75 ease-in-out'
+          'w-1 rounded-full bg-primary/50'
         )}
         style={{
           height: `${height}px`,

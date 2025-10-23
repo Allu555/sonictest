@@ -14,6 +14,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { getLyrics } from '@/ai/flows/get-lyrics';
 import { Loader2 } from 'lucide-react';
 import type { LyricLine } from '@/lib/types';
+import { FirebaseClientProvider } from '@/firebase';
 
 
 const QueueSheet = () => {
@@ -185,8 +186,10 @@ export default function MainLayout({
   children: React.ReactNode;
 }) {
   return (
-    <MusicProvider>
-      <AppContent>{children}</AppContent>
-    </MusicProvider>
+    <FirebaseClientProvider>
+        <MusicProvider>
+            <AppContent>{children}</AppContent>
+        </MusicProvider>
+    </FirebaseClientProvider>
   );
 }

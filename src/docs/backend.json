@@ -1,0 +1,136 @@
+
+{
+  "entities": {
+    "Song": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Song",
+      "type": "object",
+      "description": "Represents a song in the user's music library.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the song."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the song."
+        },
+        "artist": {
+          "type": "string",
+          "description": "Artist of the song."
+        },
+        "album": {
+          "type": "string",
+          "description": "Album the song belongs to."
+        },
+        "duration": {
+          "type": "number",
+          "description": "Duration of the song in seconds."
+        },
+        "albumArt": {
+          "type": "string",
+          "description": "URL to the album art."
+        },
+        "albumArtHint": {
+          "type": "string",
+          "description": "A hint for AI image generation for the album art."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "artist",
+        "album",
+        "duration",
+        "albumArt",
+        "albumArtHint"
+      ]
+    },
+    "Playlist": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Playlist",
+      "type": "object",
+      "description": "Represents a user-created playlist.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the playlist."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the playlist."
+        },
+        "description": {
+            "type": "string",
+            "description": "A short description of the playlist."
+        },
+        "songIds": {
+          "type": "array",
+          "description": "An array of song IDs that belong to this playlist.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user (same as Firebase Auth UID)."
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores basic user profile information."
+        }
+      },
+      {
+        "path": "/users/{userId}/songs/{songId}",
+        "definition": {
+          "entityName": "Song",
+          "schema": {
+            "$ref": "#/backend/entities/Song"
+          },
+          "description": "Subcollection for storing all songs uploaded by a user."
+        }
+      },
+      {
+        "path": "/users/{userId}/playlists/{playlistId}",
+        "definition": {
+          "entityName": "Playlist",
+          "schema": {
+            "$ref": "#/backend/entities/Playlist"
+          },
+          "description": "Subcollection for storing all playlists created by a user."
+        }
+      }
+    ],
+    "reasoning": "This structure follows Firestore best practices by storing user-specific data (songs, playlists) in subcollections under a top-level `users` collection. This makes it easy to write security rules that ensure users can only access their own data. Anonymous authentication provides a unique `userId` for each user without requiring a login process, making it seamless to implement user-specific storage."
+  }
+}

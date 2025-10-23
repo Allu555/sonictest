@@ -1,0 +1,230 @@
+{
+  "entities": {
+    "Song": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Song",
+      "type": "object",
+      "description": "Represents a song in the user's music library.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the song."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the song."
+        },
+        "artist": {
+          "type": "string",
+          "description": "Artist of the song."
+        },
+        "album": {
+          "type": "string",
+          "description": "Album the song belongs to."
+        },
+        "filePath": {
+          "type": "string",
+          "description": "The local file path of the song."
+        },
+        "duration": {
+          "type": "number",
+          "description": "Duration of the song in seconds."
+        },
+        "cloudStorageId": {
+          "type": "string",
+          "description": "Reference to CloudStorage. (Relationship: CloudStorage 1:N Song)"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "artist",
+        "album",
+        "filePath",
+        "duration",
+        "cloudStorageId"
+      ]
+    },
+    "Playlist": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Playlist",
+      "type": "object",
+      "description": "Represents a user-created playlist.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the playlist."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the playlist."
+        },
+        "songIds": {
+          "type": "array",
+          "description": "References to Songs. (Relationship: Playlist N:N Song)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cloudStorageId": {
+          "type": "string",
+          "description": "Reference to CloudStorage. (Relationship: CloudStorage 1:N Playlist)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "songIds",
+        "cloudStorageId"
+      ]
+    },
+    "CloudStorage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CloudStorage",
+      "type": "object",
+      "description": "Represents the user's cloud storage account.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CloudStorage account."
+        },
+        "provider": {
+          "type": "string",
+          "description": "The cloud storage provider (e.g., 'Dropbox', 'Google Drive')."
+        },
+        "accessToken": {
+          "type": "string",
+          "description": "Access token for authenticating with the cloud storage provider."
+        },
+        "refreshToken": {
+          "type": "string",
+          "description": "Refresh token for refreshing the access token."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N CloudStorage)"
+        }
+      },
+      "required": [
+        "id",
+        "provider",
+        "accessToken",
+        "refreshToken",
+        "userId"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "username": {
+          "type": "string",
+          "description": "Username of the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection to store user profiles. Contains basic user information.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/cloudStorages/{cloudStorageId}",
+        "definition": {
+          "entityName": "CloudStorage",
+          "schema": {
+            "$ref": "#/backend/entities/CloudStorage"
+          },
+          "description": "Collection to store user's cloud storage accounts. Each document contains the provider, access token, and refresh token.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "cloudStorageId",
+              "description": "The unique identifier for the CloudStorage account."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/songs/{songId}",
+        "definition": {
+          "entityName": "Song",
+          "schema": {
+            "$ref": "#/backend/entities/Song"
+          },
+          "description": "Collection to store songs in the user's library. Includes denormalized `cloudStorageId` for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "songId",
+              "description": "The unique identifier for the song."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/playlists/{playlistId}",
+        "definition": {
+          "entityName": "Playlist",
+          "schema": {
+            "$ref": "#/backend/entities/Playlist"
+          },
+          "description": "Collection to store user-created playlists. Includes denormalized `cloudStorageId` for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "playlistId",
+              "description": "The unique identifier for the playlist."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability.  User-owned data (CloudStorage, Songs, Playlists) is nested under the `/users/{userId}` collection to simplify ownership-based security rules. To avoid hierarchical authorization dependencies (i.e., `get()` calls in security rules), the `cloudStorageId` is denormalized into both the Song and Playlist documents. This eliminates the need to traverse up the hierarchy to verify ownership, ensuring that security rules can be atomic and efficient. By segregating data based on ownership (using the `/users/{userId}` path), the structure supports secure `list` operations, fulfilling the QAPs requirement."
+  }
+}

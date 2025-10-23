@@ -70,13 +70,13 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     user ? collection(firestore, 'users', user.uid, 'songs') : null
   , [firestore, user]);
   const firestoreSongsCollection = useCollection<Song>(firestoreSongsQuery);
-  const firestoreSongs = firestoreSongsCollection.data || [];
-
+  
   const allSongs = useMemo(() => {
+    const firestoreSongs = firestoreSongsCollection.data || [];
     const combined = [...firestoreSongs, ...localSongs];
     const uniqueSongs = Array.from(new Map(combined.map(song => [song.id, song])).values());
     return uniqueSongs;
-  }, [firestoreSongs, localSongs]);
+  }, [firestoreSongsCollection.data, localSongs]);
   
   const playlistsQuery = useMemoFirebase(() =>
     user ? collection(firestore, 'users', user.uid, 'playlists') : null
@@ -90,7 +90,8 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
           const likedSongsPlaylistExists = playlistsData.some(p => p.id === LIKED_SONGS_PLAYLIST_ID);
           
           const getSongsForPlaylist = (p: Omit<Playlist, 'songs'> & { songIds?: string[] }): Song[] => {
-            return (p.songIds || []).map(songId => allSongs.find(s => s.id === songId)).filter(Boolean) as Song[];
+            const currentSongs = allSongs; // Use a stable variable inside the effect
+            return (p.songIds || []).map(songId => currentSongs.find(s => s.id === songId)).filter(Boolean) as Song[];
           }
 
           const fullPlaylists = playlistsData.map(p => ({
@@ -105,7 +106,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
           
           setPlaylists(fullPlaylists);
       }
-  }, [playlistsData, allSongs, firestore, user]);
+  }, [playlistsData, firestore, user, allSongs]);
 
 
   const [currentQueue, setCurrentQueue] = useState<Song[]>([]);
@@ -131,10 +132,11 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     songsRef.current = allSongs;
-    if (!currentSong) {
-      setCurrentQueue(isShuffled ? [...allSongs].sort(() => Math.random() - 0.5) : allSongs);
+    // Set initial queue
+    if(currentQueue.length === 0 && allSongs.length > 0 && !currentSong) {
+        setCurrentQueue(allSongs);
     }
-  }, [allSongs, isShuffled, currentSong]);
+  }, [allSongs, currentQueue.length, currentSong]);
   
   useEffect(() => {
     currentSongRef.current = currentSong;
@@ -236,7 +238,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const audio = audioRef.current;
     if (audio && currentSong) {
-        let audioSrc = currentSong.url; // Prioritize local URL for uploaded files
+        let audioSrc = currentSong.url; 
 
         if (!audioSrc) {
             console.error(`No playable URL for song: ${currentSong.title}`);
@@ -293,13 +295,13 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   }, [playNext]);
 
   const addSong = useCallback((song: Song) => {
-    if (song.url) { // If it's a locally uploaded song
+    if (song.url) { 
         setLocalSongs(prev => [...prev.filter(s => s.id !== song.id), song]);
     }
     
     if (user && firestore) {
         const songRef = doc(firestore, 'users', user.uid, 'songs', song.id);
-        const { url, ...songToSave } = song; // Don't save local blob url to firestore
+        const { url, ...songToSave } = song; 
         setDocumentNonBlocking(songRef, songToSave, { merge: true });
     }
   }, [user, firestore]);

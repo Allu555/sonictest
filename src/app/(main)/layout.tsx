@@ -8,9 +8,11 @@ import { MusicProvider, useMusic } from '@/contexts/music-provider';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Image from 'next/image';
-import type { Song } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Play } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { getLyrics } from '@/ai/flows/get-lyrics';
+import { Loader2 } from 'lucide-react';
 
 
 const QueueSheet = () => {
@@ -46,6 +48,28 @@ const QueueSheet = () => {
 
 const LyricsSheet = () => {
     const { showLyrics, setShowLyrics, currentSong } = useMusic();
+    const [lyrics, setLyrics] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+
+    useEffect(() => {
+        if (showLyrics && currentSong) {
+            const fetchLyrics = async () => {
+                setIsLoading(true);
+                setLyrics(null);
+                try {
+                    const result = await getLyrics({ title: currentSong.title, artist: currentSong.artist });
+                    setLyrics(result.lyrics || null);
+                } catch (error) {
+                    console.error("Failed to fetch lyrics:", error);
+                    setLyrics(null);
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+            fetchLyrics();
+        }
+    }, [showLyrics, currentSong]);
+
     return (
         <Sheet open={showLyrics} onOpenChange={setShowLyrics}>
             <SheetContent className="w-full md:max-w-md">
@@ -54,8 +78,18 @@ const LyricsSheet = () => {
                     <SheetDescription>{currentSong?.artist}</SheetDescription>
                 </SheetHeader>
                 <ScrollArea className="h-[calc(100%-4rem)]">
-                    <div className="p-4 space-y-4 text-lg">
-                       <p className="text-center text-muted-foreground pt-10">No lyrics available for this song.</p>
+                    <div className="p-4 space-y-4 text-lg whitespace-pre-wrap">
+                        {isLoading && (
+                            <div className="flex justify-center items-center pt-10">
+                                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                            </div>
+                        )}
+                        {!isLoading && lyrics && <p>{lyrics}</p>}
+                        {!isLoading && !lyrics && (
+                            <p className="text-center text-muted-foreground pt-10">
+                                No lyrics available for this song.
+                            </p>
+                        )}
                     </div>
                 </ScrollArea>
             </SheetContent>

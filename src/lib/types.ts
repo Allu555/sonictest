@@ -31,3 +31,8 @@ export type Playlist = {
   description: string;
   songs: Song[];
 };
+
+export type LyricLine = {
+  time: number;
+  text: string;
+};

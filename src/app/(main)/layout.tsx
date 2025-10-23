@@ -10,9 +10,10 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { Play } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { getLyrics } from '@/ai/flows/get-lyrics';
 import { Loader2 } from 'lucide-react';
+import type { LyricLine } from '@/lib/types';
 
 
 const QueueSheet = () => {
@@ -47,9 +48,12 @@ const QueueSheet = () => {
 }
 
 const LyricsSheet = () => {
-    const { showLyrics, setShowLyrics, currentSong } = useMusic();
-    const [lyrics, setLyrics] = useState<string | null>(null);
+    const { showLyrics, setShowLyrics, currentSong, progress } = useMusic();
+    const [lyrics, setLyrics] = useState<LyricLine[] | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [activeLineIndex, setActiveLineIndex] = useState(-1);
+    const activeLineRef = useRef<HTMLParagraphElement>(null);
+    const scrollAreaRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (showLyrics && currentSong) {
@@ -58,10 +62,10 @@ const LyricsSheet = () => {
                 setLyrics(null);
                 try {
                     const result = await getLyrics({ title: currentSong.title, artist: currentSong.artist });
-                    setLyrics(result.lyrics || null);
+                    setLyrics(result.lyrics || []);
                 } catch (error) {
                     console.error("Failed to fetch lyrics:", error);
-                    setLyrics(null);
+                    setLyrics([]);
                 } finally {
                     setIsLoading(false);
                 }
@@ -70,28 +74,66 @@ const LyricsSheet = () => {
         }
     }, [showLyrics, currentSong]);
 
+    useEffect(() => {
+        if (!lyrics || lyrics.length === 0) return;
+
+        let newActiveLineIndex = -1;
+        for (let i = lyrics.length - 1; i >= 0; i--) {
+            if (progress >= lyrics[i].time) {
+                newActiveLineIndex = i;
+                break;
+            }
+        }
+        setActiveLineIndex(newActiveLineIndex);
+
+    }, [progress, lyrics]);
+
+    useEffect(() => {
+      if (activeLineRef.current && scrollAreaRef.current) {
+        const lineTop = activeLineRef.current.offsetTop;
+        const lineHeight = activeLineRef.current.offsetHeight;
+        const containerHeight = scrollAreaRef.current.clientHeight;
+
+        // Scroll to keep the active line in the vertical center
+        scrollAreaRef.current.scrollTop = lineTop - containerHeight / 2 + lineHeight / 2;
+      }
+    }, [activeLineIndex]);
+
     return (
         <Sheet open={showLyrics} onOpenChange={setShowLyrics}>
-            <SheetContent className="w-full md:max-w-md">
-                <SheetHeader>
+            <SheetContent className="w-full md:max-w-md p-0">
+                <SheetHeader className="p-6 pb-2">
                     <SheetTitle>{currentSong?.title || "Lyrics"}</SheetTitle>
                     <SheetDescription>{currentSong?.artist}</SheetDescription>
                 </SheetHeader>
-                <ScrollArea className="h-[calc(100%-4rem)]">
-                    <div className="p-4 space-y-4 text-lg whitespace-pre-wrap">
+                <div ref={scrollAreaRef} className="h-[calc(100%-8rem)] overflow-y-auto relative">
+                    <div className="p-6 space-y-4 text-2xl font-semibold whitespace-pre-wrap text-center">
                         {isLoading && (
-                            <div className="flex justify-center items-center pt-10">
+                            <div className="absolute inset-0 flex justify-center items-center">
                                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
                             </div>
                         )}
-                        {!isLoading && lyrics && <p>{lyrics}</p>}
-                        {!isLoading && !lyrics && (
-                            <p className="text-center text-muted-foreground pt-10">
-                                No lyrics available for this song.
+                        {!isLoading && lyrics && lyrics.length > 0 && lyrics.map((line, index) => (
+                            <p 
+                                key={index} 
+                                ref={index === activeLineIndex ? activeLineRef : null}
+                                className={cn(
+                                    "transition-all duration-300",
+                                    activeLineIndex === index 
+                                        ? "text-primary scale-100" 
+                                        : "text-muted-foreground/50 scale-95"
+                                )}
+                            >
+                                {line.text}
+                            </p>
+                        ))}
+                        {!isLoading && (!lyrics || lyrics.length === 0) && (
+                            <p className="text-center text-muted-foreground text-base pt-10">
+                                No synchronized lyrics available for this song.
                             </p>
                         )}
                     </div>
-                </ScrollArea>
+                </div>
             </SheetContent>
         </Sheet>
     )

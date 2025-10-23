@@ -7,6 +7,7 @@ import { useUser, useFirestore, useCollection } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { initiateAnonymousSignIn, useAuth } from '@/firebase';
+import { textToSpeech } from '@/ai/flows/text-to-speech';
 
 const LIKED_SONGS_PLAYLIST_ID = 'liked-songs';
 
@@ -59,6 +60,8 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const firestore = useFirestore();
   
   const [localSongs, setLocalSongs] = useState<Song[]>([]);
+  const [isGeneratingSpeech, setIsGeneratingSpeech] = useState<Record<string, boolean>>({});
+
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -239,8 +242,19 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         let audioSrc = currentSong.url; 
 
         if (!audioSrc) {
-            console.error(`No playable URL for song: ${currentSong.title}`);
-            setIsPlaying(false);
+            if (!isGeneratingSpeech[currentSong.id]) {
+                setIsGeneratingSpeech(prev => ({ ...prev, [currentSong.id]: true }));
+                const query = `Playing a song called ${currentSong.title} by ${currentSong.artist}`;
+                textToSpeech(query).then(result => {
+                    const newUrl = result.media;
+                    if (newUrl) {
+                        const newSong = { ...currentSong, url: newUrl };
+                        setLocalSongs(prev => [...prev.filter(s => s.id !== newSong.id), newSong]);
+                        setCurrentSong(newSong);
+                    }
+                     setIsGeneratingSpeech(prev => ({ ...prev, [currentSong.id]: false }));
+                });
+            }
             return;
         }
 
@@ -266,7 +280,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         audio.pause();
         audio.src = '';
     }
-  }, [currentSong, isPlaying]);
+  }, [currentSong, isPlaying, isGeneratingSpeech]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -349,7 +363,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   const togglePlayPause = useCallback(() => {
     if (currentSong) {
-       if (audioRef.current?.src) {
+       if (audioRef.current?.src || !currentSong.url) {
          setIsPlaying(prev => !prev);
       }
     } else if(allSongs && allSongs.length > 0) {

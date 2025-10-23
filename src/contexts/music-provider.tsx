@@ -3,7 +3,7 @@
 
 import type { Song, Playlist } from '@/lib/types';
 import React, { createContext, useState, useCallback, useEffect, useRef, useMemo } from 'react';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore, useCollection } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { initiateAnonymousSignIn, useAuth } from '@/firebase';
@@ -66,19 +66,19 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [user, isUserLoading, auth]);
 
-  const firestoreSongsQuery = useMemoFirebase(() =>
+  const firestoreSongsQuery = useMemo(() =>
     user ? collection(firestore, 'users', user.uid, 'songs') : null
   , [firestore, user]);
-  const firestoreSongsCollection = useCollection<Song>(firestoreSongsQuery);
+  const { data: firestoreSongsData } = useCollection<Song>(firestoreSongsQuery);
+  const firestoreSongs = firestoreSongsData || [];
   
   const allSongs = useMemo(() => {
-    const firestoreSongs = firestoreSongsCollection.data || [];
     const combined = [...firestoreSongs, ...localSongs];
     const uniqueSongs = Array.from(new Map(combined.map(song => [song.id, song])).values());
     return uniqueSongs;
-  }, [firestoreSongsCollection.data, localSongs]);
+  }, [firestoreSongs, localSongs]);
   
-  const playlistsQuery = useMemoFirebase(() =>
+  const playlistsQuery = useMemo(() =>
     user ? collection(firestore, 'users', user.uid, 'playlists') : null
   , [firestore, user]);
   const { data: playlistsData } = useCollection<Omit<Playlist, 'songs'>>(playlistsQuery);
@@ -205,7 +205,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
             setCurrentQueue(newQueue);
 
         } else {
-            setCurrentQueue(allSongs);
+             setCurrentQueue(allSongs);
         }
         return newIsShuffled;
     });

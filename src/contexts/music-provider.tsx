@@ -86,27 +86,25 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   
   useEffect(() => {
-      if (playlistsData) {
-          const likedSongsPlaylistExists = playlistsData.some(p => p.id === LIKED_SONGS_PLAYLIST_ID);
-          
-          const getSongsForPlaylist = (p: Omit<Playlist, 'songs'> & { songIds?: string[] }): Song[] => {
-            const currentSongs = allSongs; // Use a stable variable inside the effect
-            return (p.songIds || []).map(songId => currentSongs.find(s => s.id === songId)).filter(Boolean) as Song[];
-          }
+    if (playlistsData) {
+        const getSongsForPlaylist = (p: Omit<Playlist, 'songs'> & { songIds?: string[] }): Song[] => {
+            return (p.songIds || []).map(songId => allSongs.find(s => s.id === songId)).filter(Boolean) as Song[];
+        }
 
-          const fullPlaylists = playlistsData.map(p => ({
-              ...p,
-              songs: getSongsForPlaylist(p)
-          }));
-          
-          if (!likedSongsPlaylistExists && user) {
-              const likedSongsDoc = doc(firestore, 'users', user!.uid, 'playlists', LIKED_SONGS_PLAYLIST_ID);
-              setDocumentNonBlocking(likedSongsDoc, { id: LIKED_SONGS_PLAYLIST_ID, name: 'Liked Songs', description: 'Your favorite tracks', songIds: [] }, { merge: true });
-          }
-          
-          setPlaylists(fullPlaylists);
-      }
-  }, [playlistsData, firestore, user, allSongs]);
+        const fullPlaylists = playlistsData.map(p => ({
+            ...p,
+            songs: getSongsForPlaylist(p)
+        }));
+        
+        setPlaylists(fullPlaylists);
+        
+        const likedSongsPlaylistExists = playlistsData.some(p => p.id === LIKED_SONGS_PLAYLIST_ID);
+        if (!likedSongsPlaylistExists && user) {
+            const likedSongsDoc = doc(firestore, 'users', user!.uid, 'playlists', LIKED_SONGS_PLAYLIST_ID);
+            setDocumentNonBlocking(likedSongsDoc, { id: LIKED_SONGS_PLAYLIST_ID, name: 'Liked Songs', description: 'Your favorite tracks', songIds: [] }, { merge: true });
+        }
+    }
+}, [playlistsData, user, firestore, allSongs]);
 
 
   const [currentQueue, setCurrentQueue] = useState<Song[]>([]);

@@ -33,9 +33,14 @@ export default function AudioVisualizer({ isPlaying, analyserRef }: AudioVisuali
           sum += dataArray[i * barWidth + j];
         }
         let avg = sum / barWidth;
+        
+        // Apply a bass boost effect for the first few bars
+        const bassBoost = 1 + Math.max(0, 1 - (i / 10)); // Boost first 10 bars
+        avg *= bassBoost;
+
         // Apply a logarithmic scale to make it look more realistic
         // and map the 0-255 range to a pixel height.
-        const height = Math.max(2, Math.pow(avg / 255, 2) * 48); 
+        const height = Math.max(2, Math.pow(avg / 255, 2) * 56); 
         newBarHeights.push(height);
       }
       setBarHeights(newBarHeights);

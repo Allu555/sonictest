@@ -67,10 +67,10 @@ export default function AudioVisualizer({ isPlaying, analyserRef }: AudioVisuali
 
 
   return (
-    <div className="flex h-12 w-full items-end justify-center">
+    <div className="flex h-14 w-full items-end justify-center gap-px">
       {barHeights.map((height, i) => (
         <div key={i} className={cn(
-          'w-1 bg-primary/50'
+          'w-1 bg-primary/80 rounded-full'
         )}
         style={{
           height: `${height}px`,

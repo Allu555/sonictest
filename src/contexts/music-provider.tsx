@@ -89,7 +89,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   
   useEffect(() => {
-    if (playlistsData) {
+      if (playlistsData) {
         const getSongsForPlaylist = (p: Omit<Playlist, 'songs'> & { songIds?: string[] }): Song[] => {
             return (p.songIds || []).map(songId => allSongs.find(s => s.id === songId)).filter(Boolean) as Song[];
         }
@@ -100,14 +100,18 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         }));
         
         setPlaylists(fullPlaylists);
-        
-        const likedSongsPlaylistExists = playlistsData.some(p => p.id === LIKED_SONGS_PLAYLIST_ID);
-        if (!likedSongsPlaylistExists && user) {
-            const likedSongsDoc = doc(firestore, 'users', user!.uid, 'playlists', LIKED_SONGS_PLAYLIST_ID);
-            setDocumentNonBlocking(likedSongsDoc, { id: LIKED_SONGS_PLAYLIST_ID, name: 'Liked Songs', description: 'Your favorite tracks', songIds: [] }, { merge: true });
-        }
     }
-}, [playlistsData, user, firestore, allSongs]);
+  }, [playlistsData, allSongs]);
+
+  useEffect(() => {
+    if (user && firestore && playlistsData) {
+      const likedSongsPlaylistExists = playlistsData.some(p => p.id === LIKED_SONGS_PLAYLIST_ID);
+      if (!likedSongsPlaylistExists) {
+        const likedSongsDoc = doc(firestore, 'users', user.uid, 'playlists', LIKED_SONGS_PLAYLIST_ID);
+        setDocumentNonBlocking(likedSongsDoc, { id: LIKED_SONGS_PLAYLIST_ID, name: 'Liked Songs', description: 'Your favorite tracks', songIds: [] }, { merge: true });
+      }
+    }
+  }, [user, firestore, playlistsData]);
 
 
   const [currentQueue, setCurrentQueue] = useState<Song[]>([]);
@@ -253,6 +257,10 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
                         setCurrentSong(newSong);
                     }
                      setIsGeneratingSpeech(prev => ({ ...prev, [currentSong.id]: false }));
+                }).catch(e => {
+                  console.error("TTS Error:", e);
+                  setIsPlaying(false);
+                  setIsGeneratingSpeech(prev => ({ ...prev, [currentSong.id]: false }));
                 });
             }
             return;
@@ -435,3 +443,5 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     </MusicContext.Provider>
   );
 };
+
+    

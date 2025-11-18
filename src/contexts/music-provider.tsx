@@ -252,34 +252,33 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const audio = audioRef.current;
     if (audio && currentSong) {
-        const audioSrc = currentSong.url;
-
-        if (!audioSrc) {
-            // This condition is handled in playSong, but as a fallback:
-            setIsPlaying(false);
-            return;
-        }
-
-        if (audio.src !== audioSrc) {
-            audio.src = audioSrc;
-            setProgress(0);
-        }
-
-        if(isPlaying) {
-             audio.play().catch(e => {
-                console.error("Error playing audio:", e)
-                setIsPlaying(false);
-             });
-        } else {
-            audio.pause();
-        }
-
-        if (audioContextRef.current?.state === 'suspended') {
-            audioContextRef.current.resume();
-        }
-    } else if (audio && !currentSong) {
+      const audioSrc = currentSong.url;
+  
+      if (!audioSrc) {
+        setIsPlaying(false);
+        return;
+      }
+  
+      if (audio.src !== audioSrc) {
+        audio.src = audioSrc;
+        setProgress(0);
+      }
+  
+      if (isPlaying) {
+        audio.play().catch(e => {
+          console.error("Error playing audio:", e);
+          setIsPlaying(false);
+        });
+      } else {
         audio.pause();
-        audio.src = '';
+      }
+  
+      if (audioContextRef.current?.state === 'suspended') {
+        audioContextRef.current.resume();
+      }
+    } else if (audio && !currentSong) {
+      audio.pause();
+      audio.src = '';
     }
   }, [currentSong, isPlaying]);
 
@@ -308,14 +307,28 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   }, [playNext]);
 
   const addSong = useCallback((song: Song) => {
-    if (song.url && song.url.startsWith('blob:')) { 
-        setLocalSongs(prev => [...prev.filter(s => s.id !== song.id), song]);
+    // If it's a local file, add it to the local state
+    if (song.url && song.url.startsWith('blob:')) {
+      setLocalSongs(prev => [...prev.filter(s => s.id !== song.id), song]);
     }
-    
+  
+    // Save all songs (local or imported) to Firestore if user is logged in.
     if (user && firestore) {
-        const songRef = doc(firestore, 'users', user.uid, 'songs', song.id);
-        const songToSave = { ...song };
-        setDocumentNonBlocking(songRef, songToSave, { merge: true });
+      const songRef = doc(firestore, 'users', user.uid, 'songs', song.id);
+      // Create a clean object to save, ensuring url is included if it exists.
+      const songToSave: Song = {
+        id: song.id,
+        title: song.title,
+        artist: song.artist,
+        album: song.album,
+        duration: song.duration,
+        albumArt: song.albumArt,
+        albumArtHint: song.albumArtHint,
+      };
+      if (song.url) {
+        songToSave.url = song.url;
+      }
+      setDocumentNonBlocking(songRef, songToSave, { merge: true });
     }
   }, [user, firestore]);
 
@@ -439,3 +452,5 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     </MusicContext.Provider>
   );
 };
+
+    

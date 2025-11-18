@@ -77,7 +77,7 @@ export async function searchTracksByArtist(artist: string): Promise<SpotifyApi.T
 export async function getPlaylistTracks(playlistId: string): Promise<SpotifyApi.PlaylistTrackObject[]> {
   const api = await initializeSpotifyApi();
   try {
-    const data = await api.getPlaylistTracks(playlistId, { limit: 20 }); // Limit to 20 tracks for now
+    const data = await api.getPlaylistTracks(playlistId, { limit: 50 }); // Limit to 50 tracks for now
     return data.body.items || [];
   } catch (err) {
     console.error('Something went wrong while fetching playlist tracks', err);
@@ -85,7 +85,7 @@ export async function getPlaylistTracks(playlistId: string): Promise<SpotifyApi.
         console.log("Spotify token expired, refreshing...");
         await initializeSpotifyApi(); // Force refresh
         const refreshedApi = await initializeSpotifyApi();
-        const refreshedData = await refreshedApi.getPlaylistTracks(playlistId, { limit: 20 });
+        const refreshedData = await refreshedApi.getPlaylistTracks(playlistId, { limit: 50 });
         return refreshedData.body.items || [];
     }
     return [];

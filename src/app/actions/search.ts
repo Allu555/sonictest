@@ -26,7 +26,8 @@ function extractPlaylistId(url: string): string | null {
     try {
         const urlObj = new URL(url);
         if (urlObj.hostname === 'open.spotify.com' && urlObj.pathname.startsWith('/playlist/')) {
-            return urlObj.pathname.split('/')[2];
+            const pathParts = urlObj.pathname.split('/');
+            return pathParts[2] || null;
         }
     } catch (e) {
         // Not a valid URL

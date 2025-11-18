@@ -306,7 +306,8 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const addSong = useCallback((song: Song) => {
     if (!user || !firestore) return;
     const songRef = doc(firestore, 'users', user.uid, 'songs', song.id);
-    setDocumentNonBlocking(songRef, song, { merge: true });
+    const songToSave = { ...song };
+    setDocumentNonBlocking(songRef, songToSave, { merge: true });
   }, [user, firestore]);
 
   const deleteSong = useCallback((songId: string) => {

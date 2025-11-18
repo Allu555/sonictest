@@ -12,6 +12,7 @@ import {
 } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import {FirestorePermissionError} from '@/firebase/errors';
+import type { Song } from '@/lib/types';
 
 /**
  * Initiates a setDoc operation for a document reference.
@@ -19,7 +20,6 @@ import {FirestorePermissionError} from '@/firebase/errors';
  * This function saves the complete data object passed to it.
  */
 export function setDocumentNonBlocking(docRef: DocumentReference, data: any, options: SetOptions) {
-  // CRITICAL: Pass the data object directly to ensure all properties, including optional ones like 'url', are preserved.
   setDoc(docRef, data, options).catch(error => {
     errorEmitter.emit(
       'permission-error',
@@ -90,4 +90,3 @@ export function deleteDocumentNonBlocking(docRef: DocumentReference) {
       )
     });
 }
-

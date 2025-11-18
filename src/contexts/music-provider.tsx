@@ -318,7 +318,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
       
       const songToSave: Partial<Song> = { ...song };
 
-      // blob: URLs are temporary and should not be persisted.
+      // blob: URLs are temporary and should not be persisted. We still want to save Spotify URLs.
       if (songToSave.url && songToSave.url.startsWith('blob:')) {
         delete songToSave.url;
       }

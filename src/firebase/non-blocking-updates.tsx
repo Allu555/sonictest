@@ -17,31 +17,19 @@ import type { Song } from '@/lib/types';
 /**
  * Initiates a setDoc operation for a document reference.
  * Does NOT await the write operation internally.
+ * This version now correctly passes the entire data object to Firestore.
  */
 export function setDocumentNonBlocking(docRef: DocumentReference, data: Partial<Song>, options: SetOptions) {
-  // Create a clean copy of the data to ensure no unexpected properties are sent.
-  const dataToSave: Partial<Song> = {
-    id: data.id,
-    title: data.title,
-    artist: data.artist,
-    album: data.album,
-    duration: data.duration,
-    albumArt: data.albumArt,
-    albumArtHint: data.albumArtHint,
-  };
-
-  // Crucially, include the url if it exists on the incoming data.
-  if (data.url) {
-    dataToSave.url = data.url;
-  }
-
-  setDoc(docRef, dataToSave, options).catch(error => {
+  // CRITICAL FIX: Pass the 'data' object directly to setDoc.
+  // Previous versions incorrectly tried to rebuild the object, which stripped the 'url' property.
+  // This ensures all properties of the Song object, including the optional 'url', are saved.
+  setDoc(docRef, data, options).catch(error => {
     errorEmitter.emit(
       'permission-error',
       new FirestorePermissionError({
         path: docRef.path,
         operation: 'write', // or 'create'/'update' based on options
-        requestResourceData: dataToSave,
+        requestResourceData: data,
       })
     )
   })
@@ -105,4 +93,3 @@ export function deleteDocumentNonBlocking(docRef: DocumentReference) {
       )
     });
 }
-

@@ -37,7 +37,7 @@
         },
         "url": {
           "type": "string",
-          "description": "The local object URL for uploaded files."
+          "description": "The playback URL for the song (e.g., Spotify preview URL)."
         }
       },
       "required": [

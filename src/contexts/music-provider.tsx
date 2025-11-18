@@ -134,15 +134,13 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     songsRef.current = allSongs;
-    if(allSongs.length > 0 && !currentSong) {
+     if (allSongs.length > 0 && !currentSongRef.current) {
         const firstPlayable = allSongs.find(s => s.url);
         if (firstPlayable) {
-          // Don't auto-play, just set it as the current song
-          // setCurrentSong(firstPlayable); 
+            setCurrentQueue(allSongs);
         }
-        setCurrentQueue(allSongs);
     }
-  }, [allSongs, currentSong]);
+  }, [allSongs]);
   
   useEffect(() => {
     currentSongRef.current = currentSong;
@@ -158,6 +156,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   const playSong = useCallback((song: Song) => {
     if (!song.url) {
+      console.error(`No playable URL for song: ${song.title}`);
       return;
     }
     setCurrentSong(song);
@@ -256,6 +255,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         const audioSrc = currentSong.url;
 
         if (!audioSrc) {
+            console.error(`No playable URL for song: ${currentSong.title}`);
             setIsPlaying(false);
             return;
         }
@@ -308,13 +308,17 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   }, [playNext]);
 
   const addSong = useCallback((song: Song) => {
-    if (song.url) { 
+    if (song.url && song.url.startsWith('blob:')) { 
         setLocalSongs(prev => [...prev.filter(s => s.id !== song.id), song]);
     }
     
     if (user && firestore) {
         const songRef = doc(firestore, 'users', user.uid, 'songs', song.id);
-        const { url, ...songToSave } = song; 
+        const songToSave = { ...song };
+        // The local blob URL is temporary and should not be saved to Firestore.
+        if (songToSave.url && songToSave.url.startsWith('blob:')) {
+          delete songToSave.url;
+        }
         setDocumentNonBlocking(songRef, songToSave, { merge: true });
     }
   }, [user, firestore]);

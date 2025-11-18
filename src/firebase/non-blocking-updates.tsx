@@ -19,7 +19,7 @@ import type { Song } from '@/lib/types';
  * Does NOT await the write operation internally.
  */
 export function setDocumentNonBlocking(docRef: DocumentReference, data: Partial<Song>, options: SetOptions) {
-  // Create a clean object with all required fields and the optional url.
+  // Create a clean copy of the data to ensure no unexpected properties are sent.
   const dataToSave: Partial<Song> = {
     id: data.id,
     title: data.title,
@@ -30,7 +30,7 @@ export function setDocumentNonBlocking(docRef: DocumentReference, data: Partial<
     albumArtHint: data.albumArtHint,
   };
 
-  // Only include the url if it is present and is a non-empty string.
+  // Crucially, include the url if it exists on the incoming data.
   if (data.url) {
     dataToSave.url = data.url;
   }
@@ -105,3 +105,4 @@ export function deleteDocumentNonBlocking(docRef: DocumentReference) {
       )
     });
 }
+

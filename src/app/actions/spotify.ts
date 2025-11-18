@@ -1,6 +1,8 @@
+
 "use server";
 
-import { generatePlaylistFromTheme, importSpotifyPlaylist as importSpotifyPlaylistFlow } from "@/ai/flows/import-spotify-playlist";
+import { generatePlaylistFromTheme } from "@/ai/flows/generate-playlist-from-theme";
+import { importSpotifyPlaylist as importSpotifyPlaylistFlow } from "@/ai/flows/import-spotify-playlist";
 import type { Song } from "@/lib/types";
 import { z } from "zod";
 

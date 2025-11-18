@@ -3,16 +3,18 @@
 
 import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
-import { searchMusicByArtist } from "@/app/actions/music";
+import { handleSearch } from "@/app/actions/search";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Loader2, Play } from "lucide-react";
-import type { SearchFormState } from "@/app/actions/music";
+import { Search, Loader2, Play, ListPlus } from "lucide-react";
+import type { SearchFormState } from "@/app/actions/search";
 import { useMusic } from "@/hooks/use-music";
 import Image from "next/image";
-import type { Song } from "@/lib/types";
+import type { Song, Playlist } from "@/lib/types";
+import { useRouter } from "next/navigation";
+
 
 const initialState: SearchFormState = {
   message: "",
@@ -29,9 +31,11 @@ function SubmitButton() {
 }
 
 export default function MusicSearch() {
-  const [state, formAction] = useActionState(searchMusicByArtist, initialState);
+  const [state, formAction] = useActionState(handleSearch, initialState);
   const { toast } = useToast();
-  const { playSong } = useMusic();
+  const { playSong, playPlaylist, addPlaylist } = useMusic();
+  const router = useRouter();
+
 
   useEffect(() => {
     if (state.message && (!state.songs || state.songs.length === 0)) {
@@ -57,6 +61,48 @@ export default function MusicSearch() {
             variant: "destructive",
         });
     }
+  };
+
+  const handlePlayAll = () => {
+    if (state.songs && state.query) {
+      const playlist: Playlist = {
+        id: crypto.randomUUID(),
+        name: state.query,
+        description: `Imported from Spotify`,
+        songs: state.songs,
+      }
+      playPlaylist(playlist);
+      toast({
+        title: "Now Playing",
+        description: `Playing your imported playlist: ${state.query}`,
+      });
+    }
+  }
+
+  const handleSavePlaylist = () => {
+    if (state.songs && state.query) {
+      const newPlaylist: Playlist = {
+        id: crypto.randomUUID(),
+        name: state.query,
+        description: `Imported from Spotify`,
+        songs: state.songs,
+      };
+      addPlaylist(newPlaylist);
+      toast({
+        title: "Playlist Saved",
+        description: `Your playlist has been saved.`,
+      });
+      router.push('/playlists');
+    }
+  }
+
+  const getResultTitle = () => {
+    if (!state.query) return "Results";
+    if (state.isPlaylist) {
+      // It's a long URL, so let's just say what it is
+      return "Imported Playlist";
+    }
+    return `Results for '${state.query}'`;
   }
 
   return (
@@ -68,12 +114,12 @@ export default function MusicSearch() {
             Search for Music
           </CardTitle>
           <CardDescription>
-            Find songs on Spotify and play them directly.
+            Find songs by artist or import a Spotify playlist URL.
           </CardDescription>
         </CardHeader>
         <form action={formAction}>
           <CardContent>
-            <Input name="artist" placeholder="e.g., 'Daft Punk', 'M83'" required />
+            <Input name="query" placeholder="e.g., 'Daft Punk' or Spotify URL" required />
           </CardContent>
           <CardFooter>
             <SubmitButton />
@@ -84,7 +130,17 @@ export default function MusicSearch() {
       {state.songs && state.songs.length > 0 && (
         <Card className="mt-6">
             <CardHeader>
-                <CardTitle>Results for '{state.artist}'</CardTitle>
+                <CardTitle>{getResultTitle()}</CardTitle>
+                 {state.isPlaylist && (
+                     <div className="flex gap-2 pt-2">
+                        <Button onClick={handlePlayAll} disabled={state.songs.length === 0}>
+                            <Play className="mr-2 h-4 w-4" /> Play All
+                        </Button>
+                        <Button variant="outline" onClick={handleSavePlaylist}>
+                            <ListPlus className="mr-2 h-4 w-4" /> Save Playlist
+                        </Button>
+                    </div>
+                )}
             </CardHeader>
             <CardContent>
                 <div className="space-y-3">

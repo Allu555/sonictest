@@ -25,12 +25,12 @@ function SubmitButton() {
   return (
     <Button type="submit" disabled={pending} className="w-full">
       {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-      Generate Playlist
+      Generate or Import
     </Button>
   );
 }
 
-export default function AiPlaylistGenerator() {
+export default function PlaylistGenerator() {
   const [state, formAction] = useActionState(createPlaylistFromTheme, initialState);
   const { toast } = useToast();
   const { playPlaylist, addPlaylist } = useMusic();
@@ -48,7 +48,7 @@ export default function AiPlaylistGenerator() {
       const newPlaylist: Playlist = {
         id: crypto.randomUUID(),
         name: state.theme,
-        description: `A playlist generated based on the theme: "${state.theme}"`,
+        description: `A playlist based on the theme: "${state.theme}"`,
         songs: state.songs,
       };
       setGeneratedPlaylist(newPlaylist);
@@ -89,15 +89,15 @@ export default function AiPlaylistGenerator() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sparkles className="text-primary" />
-            AI Playlist Generator
+            Playlist Generator
           </CardTitle>
           <CardDescription>
-            Enter a theme, genre, or public playlist URL (e.g., from Spotify) to generate a playlist.
+            Enter a theme (e.g., '80s rock') or a public Spotify playlist URL to generate a playlist.
           </CardDescription>
         </CardHeader>
         <form action={formAction}>
           <CardContent>
-            <Input name="theme" placeholder="e.g., 'Lofi beats', '80s rock anthems'" required />
+            <Input name="theme" placeholder="e.g., 'Lofi beats' or a Spotify URL" required />
           </CardContent>
           <CardFooter>
             <SubmitButton />

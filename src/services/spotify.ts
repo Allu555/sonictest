@@ -52,7 +52,7 @@ async function initializeSpotifyApi() {
 export async function searchTracksByArtist(artist: string): Promise<SpotifyApi.TrackObjectFull[]> {
   const api = await initializeSpotifyApi();
   try {
-    const data = await api.searchTracks(`artist:${artist}`, { limit: 5 });
+    const data = await api.searchTracks(`artist:${artist}`, { limit: 10 });
     return data.body.tracks?.items || [];
   } catch (err) {
     console.error('Something went wrong while searching tracks', err);
@@ -61,8 +61,32 @@ export async function searchTracksByArtist(artist: string): Promise<SpotifyApi.T
         console.log("Spotify token expired, refreshing...");
         await initializeSpotifyApi(); // Force refresh
         const refreshedApi = await initializeSpotifyApi();
-        const refreshedData = await refreshedApi.searchTracks(`artist:${artist}`, { limit: 5 });
+        const refreshedData = await refreshedApi.searchTracks(`artist:${artist}`, { limit: 10 });
         return refreshedData.body.tracks?.items || [];
+    }
+    return [];
+  }
+}
+
+
+/**
+ * Fetches tracks from a Spotify playlist.
+ * @param playlistId - The ID of the Spotify playlist.
+ * @returns A list of tracks from the playlist.
+ */
+export async function getPlaylistTracks(playlistId: string): Promise<SpotifyApi.PlaylistTrackObject[]> {
+  const api = await initializeSpotifyApi();
+  try {
+    const data = await api.getPlaylistTracks(playlistId, { limit: 20 }); // Limit to 20 tracks for now
+    return data.body.items || [];
+  } catch (err) {
+    console.error('Something went wrong while fetching playlist tracks', err);
+     if ((err as any).statusCode === 401) {
+        console.log("Spotify token expired, refreshing...");
+        await initializeSpotifyApi(); // Force refresh
+        const refreshedApi = await initializeSpotifyApi();
+        const refreshedData = await refreshedApi.getPlaylistTracks(playlistId, { limit: 20 });
+        return refreshedData.body.items || [];
     }
     return [];
   }

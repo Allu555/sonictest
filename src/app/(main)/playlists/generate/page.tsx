@@ -1,4 +1,4 @@
-import AiPlaylistGenerator from '@/components/ai-playlist-generator';
+import PlaylistGenerator from '@/components/playlist-generator';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
@@ -12,7 +12,7 @@ export default function GeneratePlaylistPage() {
                     <span className="sr-only">Back to Playlists</span>
                 </Button>
             </Link>
-            <AiPlaylistGenerator />
+            <PlaylistGenerator />
         </>
     );
 }

@@ -70,7 +70,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     return collection(firestore, 'users', user.uid, 'songs');
   }, [user, firestore]);
 
-  const { data: allSongsData } = useCollection<Song>(songsQuery);
+  const { data: allSongsData, setData: setAllSongsData } = useCollection<Song>(songsQuery);
   const allSongs = allSongsData || [];
   
   const playlistsQuery = useMemo(() => {

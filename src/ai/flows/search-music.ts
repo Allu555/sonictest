@@ -1,3 +1,4 @@
+
 "use server";
 
 /**
@@ -31,6 +32,7 @@ const SongSchema = z.object({
     duration: z.number().describe("The duration of the song in seconds."),
     albumArt: z.string().url().describe("A URL to the album art."),
     albumArtHint: z.string().describe("A short hint for the album art content."),
+    url: z.string().url().describe("A publicly accessible URL to a short preview of the song audio, if available."),
 });
 
 const SearchMusicOutputSchema = z.object({
@@ -61,7 +63,7 @@ const prompt = ai.definePrompt({
   input: {schema: SearchMusicInputSchema},
   output: {schema: SearchMusicOutputSchema},
   prompt: `You are a music database. Given an artist's name, find popular songs by them.
-Return a list of up to 5 songs. For each song, provide a unique ID, title, artist, album, and duration in seconds.
+Return a list of up to 5 songs. For each song, provide a unique ID, title, artist, album, duration in seconds, and a publicly available preview URL for the audio.
 
 Artist: {{{artist}}}
 

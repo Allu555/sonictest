@@ -11,19 +11,25 @@ import {
 } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import {FirestorePermissionError} from '@/firebase/errors';
+import type { Song } from '@/lib/types';
 
 /**
  * Initiates a setDoc operation for a document reference.
  * Does NOT await the write operation internally.
  */
 export function setDocumentNonBlocking(docRef: DocumentReference, data: any, options: SetOptions) {
-  setDoc(docRef, data, options).catch(error => {
+  const dataToSave = { ...data };
+  // Ensure the url is included if it exists
+  if (data.url) {
+    dataToSave.url = data.url;
+  }
+  setDoc(docRef, dataToSave, options).catch(error => {
     errorEmitter.emit(
       'permission-error',
       new FirestorePermissionError({
         path: docRef.path,
         operation: 'write', // or 'create'/'update' based on options
-        requestResourceData: data,
+        requestResourceData: dataToSave,
       })
     )
   })

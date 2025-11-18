@@ -27,6 +27,7 @@ const SongSchema = z.object({
     duration: z.number().describe("The duration of the song in seconds."),
     albumArt: z.string().url().describe("A URL to the album art."),
     albumArtHint: z.string().describe("A short hint for the album art content."),
+    url: z.string().url().optional().describe("The preview URL for the song if available.")
 });
 
 const SpotifyPlaylistOutputSchema = z.object({
@@ -63,7 +64,7 @@ const importSpotifyPlaylistFlow = ai.defineFlow(
             { url: getArt(index).url }
         ).url;
         
-        return {
+        const song: Song = {
           id: track.id,
           title: track.name,
           artist: track.artists.map(a => a.name).join(', '),
@@ -72,6 +73,10 @@ const importSpotifyPlaylistFlow = ai.defineFlow(
           albumArt: albumArt || getArt(index).url,
           albumArtHint: 'album cover'
         };
+        if(track.preview_url) {
+          song.url = track.preview_url
+        }
+        return song;
       })
       .filter((song): song is Song => song !== null);
 

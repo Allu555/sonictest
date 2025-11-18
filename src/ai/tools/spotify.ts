@@ -43,13 +43,50 @@ async function getSpotifyApi() {
   }
 }
 
+const ImageSchema = z.object({
+    url: z.string(),
+    height: z.number().nullable(),
+    width: z.number().nullable(),
+});
+
+const ArtistSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    href: z.string(),
+    images: z.array(ImageSchema).optional(),
+    popularity: z.number().optional(),
+    genres: z.array(z.string()).optional(),
+});
+
+const AlbumSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    images: z.array(ImageSchema),
+    artists: z.array(ArtistSchema.pick({ name: true, id: true })),
+    release_date: z.string(),
+});
+
+const TrackSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    artists: z.array(ArtistSchema.pick({ name: true, id: true })),
+    album: AlbumSchema,
+    duration_ms: z.number(),
+    explicit: z.boolean(),
+    popularity: z.number(),
+    preview_url: z.string().nullable(),
+});
+
+
+const PlaylistTrackSchema = z.object({
+    track: TrackSchema.nullable(),
+});
+
 const PlaylistSchema = z.object({
     name: z.string(),
     description: z.string(),
     tracks: z.object({
-        items: z.array(z.object({
-            track: z.any().optional(), // Using any() because the track object is very complex
-        })),
+        items: z.array(PlaylistTrackSchema),
     }),
 });
 

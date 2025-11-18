@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Download, Loader2, Plus, Music } from "lucide-react";
+import { Download, Loader2, Plus, Music, Play } from "lucide-react";
 import type { SpotifyFormState } from "@/app/actions/spotify";
 import { useMusic } from "@/hooks/use-music";
 import Image from "next/image";
 import type { Song } from "@/lib/types";
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { cn } from "@/lib/utils";
 
 const initialState: SpotifyFormState = {
   message: "",
@@ -32,7 +33,7 @@ function SubmitButton() {
 export default function SpotifyPlaylistPage() {
   const [state, formAction] = useActionState(importSpotifyPlaylist, initialState);
   const { toast } = useToast();
-  const { addSong, songs: librarySongs } = useMusic();
+  const { addSong, songs: librarySongs, playSong, currentSong, isPlaying } = useMusic();
   const [addedSongIds, setAddedSongIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export default function SpotifyPlaylistPage() {
     if (state.songs && state.songs.length > 0) {
         toast({
             title: "Playlist Imported!",
-            description: `Found ${state.songs.length} songs from '${state.theme}'.`,
+            description: `Found ${state.songs.length} songs from '${state.theme}'. Some songs may have a 30-second preview.`,
         });
     } else {
        toast({
@@ -62,6 +63,10 @@ export default function SpotifyPlaylistPage() {
         title: "Song Added!",
         description: `${song.title} by ${song.artist} has been added to your library.`,
     });
+  }
+
+  const handlePlayPreview = (song: Song) => {
+    playSong(song);
   }
 
   return (
@@ -102,7 +107,14 @@ export default function SpotifyPlaylistPage() {
                         <div className="space-y-3">
                             {state.songs.map((song) => (
                                 <div key={song.id} className="flex items-center gap-3 border-b border-border/50 pb-2 last:border-0">
-                                    <Image src={song.albumArt} alt={song.album} width={40} height={40} className="rounded" data-ai-hint={song.albumArtHint} />
+                                    <div className="relative">
+                                      <Image src={song.albumArt} alt={song.album} width={40} height={40} className="rounded" data-ai-hint={song.albumArtHint} />
+                                      {song.url && (
+                                        <button onClick={() => handlePlayPreview(song)} className="absolute inset-0 flex items-center justify-center bg-black/50 rounded text-white opacity-0 hover:opacity-100 transition-opacity">
+                                          <Play className={cn("h-5 w-5", currentSong?.id === song.id && isPlaying ? "text-primary" : "")} />
+                                        </button>
+                                      )}
+                                    </div>
                                     <div className="flex-1 overflow-hidden">
                                         <p className="font-medium truncate">{song.title}</p>
                                         <p className="text-sm text-muted-foreground truncate">{song.artist}</p>

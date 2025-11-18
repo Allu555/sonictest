@@ -2,7 +2,7 @@
 "use server";
 
 import { generatePlaylistFromTheme } from "@/ai/flows/generate-playlist-from-theme";
-import { importSpotifyPlaylist as importSpotifyPlaylistFlow } from "@/ai/flows/import-spotify-playlist";
+import { importSpotifyPlaylist } from "@/ai/flows/import-spotify-playlist";
 import type { Song } from "@/lib/types";
 import { z } from "zod";
 
@@ -60,7 +60,7 @@ export async function createPlaylistFromTheme(
     }
 }
 
-export async function importSpotifyPlaylist(
+export async function importSpotifyPlaylistAction(
     prevState: SpotifyFormState,
     formData: FormData
 ): Promise<SpotifyFormState> {
@@ -82,7 +82,7 @@ export async function importSpotifyPlaylist(
     }
 
     try {
-        const result = await importSpotifyPlaylistFlow({ playlistId });
+        const result = await importSpotifyPlaylist({ playlistId });
 
         if (result && result.songs.length > 0) {
             return { message: `Imported ${result.songs.length} songs.`, songs: result.songs, theme: result.name };

@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { importSpotifyPlaylist } from "@/app/actions/spotify";
+import { importSpotifyPlaylistAction } from "@/app/actions/spotify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,7 +31,7 @@ function SubmitButton() {
 }
 
 export default function SpotifyPlaylistPage() {
-  const [state, formAction] = useActionState(importSpotifyPlaylist, initialState);
+  const [state, formAction] = useActionState(importSpotifyPlaylistAction, initialState);
   const { toast } = useToast();
   const { addSong, songs: librarySongs, playSong, currentSong, isPlaying } = useMusic();
   const [addedSongIds, setAddedSongIds] = useState<Set<string>>(new Set());

@@ -12,17 +12,13 @@ import {
 } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import {FirestorePermissionError} from '@/firebase/errors';
-import type { Song } from '@/lib/types';
 
 /**
  * Initiates a setDoc operation for a document reference.
  * Does NOT await the write operation internally.
  * This version now correctly passes the entire data object to Firestore.
  */
-export function setDocumentNonBlocking(docRef: DocumentReference, data: Partial<Song>, options: SetOptions) {
-  // CRITICAL FIX: Pass the 'data' object directly to setDoc.
-  // Previous versions incorrectly tried to rebuild the object, which stripped the 'url' property.
-  // This ensures all properties of the Song object, including the optional 'url', are saved.
+export function setDocumentNonBlocking(docRef: DocumentReference, data: any, options: SetOptions) {
   setDoc(docRef, data, options).catch(error => {
     errorEmitter.emit(
       'permission-error',

@@ -305,23 +305,8 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   const addSong = useCallback((song: Song) => {
     if (!user || !firestore) return;
-
     const songRef = doc(firestore, 'users', user.uid, 'songs', song.id);
-
-    const songToSave: Partial<Song> = {
-        id: song.id,
-        title: song.title,
-        artist: song.artist,
-        album: song.album,
-        duration: song.duration,
-        albumArt: song.albumArt,
-        albumArtHint: song.albumArtHint,
-    };
-    if (song.url) {
-        songToSave.url = song.url;
-    }
-    
-    setDocumentNonBlocking(songRef, songToSave, { merge: true });
+    setDocumentNonBlocking(songRef, song, { merge: true });
   }, [user, firestore]);
 
   const deleteSong = useCallback((songId: string) => {

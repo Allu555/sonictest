@@ -7,7 +7,6 @@ import { useUser, useFirestore, useCollection } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { initiateAnonymousSignIn, useAuth } from '@/firebase';
-import { textToSpeech } from '@/ai/flows/text-to-speech';
 
 const LIKED_SONGS_PLAYLIST_ID = 'liked-songs';
 
@@ -60,8 +59,6 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const firestore = useFirestore();
   
   const [localSongs, setLocalSongs] = useState<Song[]>([]);
-  const [isGeneratingSpeech, setIsGeneratingSpeech] = useState<Record<string, boolean>>({});
-
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -243,26 +240,11 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const audio = audioRef.current;
     if (audio && currentSong) {
-        let audioSrc = currentSong.url; 
+        let audioSrc = currentSong.url;
 
         if (!audioSrc) {
-            if (!isGeneratingSpeech[currentSong.id]) {
-                setIsGeneratingSpeech(prev => ({ ...prev, [currentSong.id]: true }));
-                const query = `Playing a song called ${currentSong.title} by ${currentSong.artist}`;
-                textToSpeech(query).then(result => {
-                    const newUrl = result.media;
-                    if (newUrl) {
-                        const newSong = { ...currentSong, url: newUrl };
-                        setLocalSongs(prev => [...prev.filter(s => s.id !== newSong.id), newSong]);
-                        setCurrentSong(newSong);
-                    }
-                     setIsGeneratingSpeech(prev => ({ ...prev, [currentSong.id]: false }));
-                }).catch(e => {
-                  console.error("TTS Error:", e);
-                  setIsPlaying(false);
-                  setIsGeneratingSpeech(prev => ({ ...prev, [currentSong.id]: false }));
-                });
-            }
+            console.error(`No playable URL for song: ${currentSong.title}`);
+            setIsPlaying(false);
             return;
         }
 
@@ -288,7 +270,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         audio.pause();
         audio.src = '';
     }
-  }, [currentSong, isPlaying, isGeneratingSpeech]);
+  }, [currentSong, isPlaying]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -443,3 +425,5 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     </MusicContext.Provider>
   );
 };
+
+    

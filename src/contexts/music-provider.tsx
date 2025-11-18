@@ -3,9 +3,10 @@
 
 import type { Song, Playlist } from '@/lib/types';
 import React, { createContext, useState, useCallback, useEffect, useRef, useMemo } from 'react';
-import { useUser, useFirestore, useCollection } from '@/firebase';
+import { useUser, useFirestore } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { setDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { useCollection } from '@/firebase/firestore/use-collection';
 import { initiateAnonymousSignIn, useAuth } from '@/firebase';
 
 const LIKED_SONGS_PLAYLIST_ID = 'liked-songs';
@@ -58,29 +59,17 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   
-  const [localSongs, setLocalSongs] = useState<Song[]>([]);
-
   useEffect(() => {
     if (!isUserLoading && !user) {
       initiateAnonymousSignIn(auth);
     }
   }, [user, isUserLoading, auth]);
 
-  const firestoreSongsQuery = useMemo(() =>
-    user ? collection(firestore, 'users', user.uid, 'songs') : null
-  , [firestore, user]);
-  const { data: firestoreSongsData } = useCollection<Song>(firestoreSongsQuery);
-  const firestoreSongs = firestoreSongsData || [];
+  const songsQuery = user ? collection(firestore, 'users', user.uid, 'songs') : null;
+  const { data: allSongsData } = useCollection<Song>(songsQuery);
+  const allSongs = allSongsData || [];
   
-  const allSongs = useMemo(() => {
-    const combined = [...firestoreSongs, ...localSongs];
-    const uniqueSongs = Array.from(new Map(combined.map(song => [song.id, song])).values());
-    return uniqueSongs;
-  }, [firestoreSongs, localSongs]);
-  
-  const playlistsQuery = useMemo(() =>
-    user ? collection(firestore, 'users', user.uid, 'playlists') : null
-  , [firestore, user]);
+  const playlistsQuery = user ? collection(firestore, 'users', user.uid, 'playlists') : null;
   const { data: playlistsData } = useCollection<Omit<Playlist, 'songs'>>(playlistsQuery);
 
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
@@ -307,23 +296,25 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   }, [playNext]);
 
   const addSong = useCallback((song: Song) => {
-    // If it's a local file URL, add/update it in the local state.
-    if (song.url && song.url.startsWith('blob:')) {
-      setLocalSongs(prev => [...prev.filter(s => s.id !== song.id), song]);
-    }
-  
-    // Save all songs (local files or imported ones) to Firestore if the user is logged in.
     if (user && firestore) {
-      const songRef = doc(firestore, 'users', user.uid, 'songs', song.id);
-      
-      const songToSave: Partial<Song> = { ...song };
+        const songRef = doc(firestore, 'users', user.uid, 'songs', song.id);
+        
+        // Create a clean object to save, only including defined properties
+        const songToSave: Partial<Song> = {
+            id: song.id,
+            title: song.title,
+            artist: song.artist,
+            album: song.album,
+            duration: song.duration,
+            albumArt: song.albumArt,
+            albumArtHint: song.albumArtHint
+        };
+        // Only include the URL if it exists, to avoid saving undefined
+        if (song.url) {
+            songToSave.url = song.url;
+        }
 
-      // blob: URLs are temporary and should not be persisted. We still want to save Spotify URLs.
-      if (songToSave.url && songToSave.url.startsWith('blob:')) {
-        delete songToSave.url;
-      }
-      
-      setDocumentNonBlocking(songRef, songToSave, { merge: true });
+        setDocumentNonBlocking(songRef, songToSave, { merge: true });
     }
   }, [user, firestore]);
 
@@ -332,7 +323,6 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         const songRef = doc(firestore, 'users', user.uid, 'songs', songId);
         deleteDocumentNonBlocking(songRef);
     }
-    setLocalSongs(prev => prev.filter(s => s.id !== songId));
 
     if (currentSongRef.current?.id === songId) {
         playNext();

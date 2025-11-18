@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useRef } from "react";
@@ -67,8 +68,8 @@ export function DeviceMusicUploader() {
 
           addSong(song);
           toast({
-            title: "Song Added!",
-            description: `${song.title} has been added to your library.`,
+            title: "Song Uploaded!",
+            description: `${song.title} will be added to your library shortly.`,
           });
 
         } catch (error) {
@@ -92,6 +93,10 @@ export function DeviceMusicUploader() {
                 url: URL.createObjectURL(file)
               };
               addSong(song);
+              toast({
+                title: "Song Uploaded!",
+                description: `${song.title} will be added to your library shortly.`,
+              });
           } catch (e) {
              toast({
                 title: "Upload Failed",

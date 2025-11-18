@@ -11,6 +11,15 @@ import type { Song } from "@/lib/types";
 import { useMusic } from "@/hooks/use-music";
 import * as mm from 'music-metadata-browser';
 
+function uint8ArrayToBase64(uint8Array: Uint8Array): string {
+    let binary = '';
+    const len = uint8Array.byteLength;
+    for (let i = 0; i < len; i++) {
+        binary += String.fromCharCode(uint8Array[i]);
+    }
+    return window.btoa(binary);
+}
+
 export function DeviceMusicUploader() {
   const { addSong } = useMusic();
   const { toast } = useToast();
@@ -50,7 +59,7 @@ export function DeviceMusicUploader() {
 
           if (metadata.common.picture && metadata.common.picture.length > 0) {
             const picture = metadata.common.picture[0];
-            const base64String = Buffer.from(picture.data).toString('base64');
+            const base64String = uint8ArrayToBase64(picture.data);
             albumArt = `data:${picture.format};base64,${base64String}`;
             albumArtHint = 'song cover';
           }

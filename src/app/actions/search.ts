@@ -1,7 +1,6 @@
 
 "use server";
 
-import { generatePlaylistFromTheme } from "@/ai/flows/generate-playlist-from-theme";
 import { searchMusic } from "@/ai/flows/search-music";
 import type { Song } from "@/lib/types";
 import { z } from "zod";
@@ -39,6 +38,7 @@ export async function handleSearch(
     const query = validatedFields.data.query;
 
     try {
+        // AI-powered search for artist
         const result = await searchMusic({ artist: query });
         if (result && result.songs.length > 0) {
             return { message: "Songs found successfully!", songs: result.songs, query: query };

@@ -14,6 +14,7 @@ interface MusicContextType {
   currentSong: Song | null;
   isPlaying: boolean;
   playSong: (song: Song, playlist?: Song[]) => void;
+  addSong: (song: Song) => void;
   playPlaylist: (playlist: Playlist) => void;
   togglePlayPause: () => void;
   playNext: () => void;
@@ -87,6 +88,15 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     repeatModeRef.current = repeatMode;
   }, [repeatMode]);
 
+  const addSong = useCallback((song: Song) => {
+    const newQueue = [song, ...currentQueue.filter(s => s.id !== song.id)];
+    setCurrentQueue(newQueue);
+    setOriginalQueue(newQueue);
+    if (!currentSong) {
+      playSong(song);
+    }
+  }, [currentQueue, currentSong]);
+
   const playSong = useCallback((song: Song, playlist: Song[] | undefined = undefined) => {
     if (!song.url) {
       console.error(`No playable URL for song: ${song.title}`);
@@ -139,7 +149,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
       } else {
         console.warn(`Skipping unplayable song: ${nextSong.title}`);
         // This is a simplified skip, a more robust implementation would recursively call playNext
-        const nextPlayableIndex = queue.findIndex((s, i) => i > nextIndex && s.url);
+        const nextPlayableIndex = queue.findIndex((i, s) => i > nextIndex && s.url);
         if (nextPlayableIndex !== -1) setCurrentSong(queue[nextPlayableIndex]);
         else setIsPlaying(false);
       }
@@ -335,6 +345,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         currentSong, 
         isPlaying, 
         playSong, 
+        addSong,
         playPlaylist,
         togglePlayPause, 
         playNext, 

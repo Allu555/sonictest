@@ -60,7 +60,7 @@ export default function MusicSearch() {
   }
 
   return (
-    <div className="container mx-auto max-w-md p-4 pt-20">
+    <>
       <Card className="shadow-2xl shadow-primary/5">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -105,6 +105,6 @@ export default function MusicSearch() {
             </CardContent>
         </Card>
       )}
-    </div>
+    </>
   );
 }

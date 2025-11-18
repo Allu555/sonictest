@@ -69,7 +69,7 @@ export function DeviceMusicUploader() {
           addSong(song);
           toast({
             title: "Song Uploaded!",
-            description: `${song.title} will be added to your library shortly.`,
+            description: `${song.title} has been added to the queue.`,
           });
 
         } catch (error) {
@@ -95,7 +95,7 @@ export function DeviceMusicUploader() {
               addSong(song);
               toast({
                 title: "Song Uploaded!",
-                description: `${song.title} will be added to your library shortly.`,
+                description: `${song.title} has been added to the queue.`,
               });
           } catch (e) {
              toast({

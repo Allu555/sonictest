@@ -1,6 +1,7 @@
 
 "use server";
 
+import { generatePlaylistFromTheme } from "@/ai/flows/generate-playlist-from-theme";
 import { searchMusic } from "@/ai/flows/search-music";
 import type { Song } from "@/lib/types";
 import { z } from "zod";

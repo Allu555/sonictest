@@ -12,7 +12,6 @@ import {
 } from 'firebase/firestore';
 import { errorEmitter } from '@/firebase/error-emitter';
 import {FirestorePermissionError} from '@/firebase/errors';
-import type { Song } from '@/lib/types';
 
 /**
  * Initiates a setDoc operation for a document reference.
@@ -91,3 +90,4 @@ export function deleteDocumentNonBlocking(docRef: DocumentReference) {
       )
     });
 }
+

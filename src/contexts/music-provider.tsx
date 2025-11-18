@@ -306,7 +306,18 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const addSong = useCallback((song: Song) => {
     if (!user || !firestore) return;
     const songRef = doc(firestore, 'users', user.uid, 'songs', song.id);
-    setDocumentNonBlocking(songRef, song, { merge: true });
+    // Ensure the entire song object, including the url, is saved.
+    const songToSave = {
+        id: song.id,
+        title: song.title,
+        artist: song.artist,
+        album: song.album,
+        duration: song.duration,
+        albumArt: song.albumArt,
+        albumArtHint: song.albumArtHint,
+        url: song.url ?? '', // Ensure url is always present, even if empty
+    };
+    setDocumentNonBlocking(songRef, songToSave, { merge: true });
   }, [user, firestore]);
 
   const deleteSong = useCallback((songId: string) => {

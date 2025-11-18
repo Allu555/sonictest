@@ -315,19 +315,15 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     // Save all songs (local or imported) to Firestore if user is logged in.
     if (user && firestore) {
       const songRef = doc(firestore, 'users', user.uid, 'songs', song.id);
+      
       // Create a clean object to save, ensuring url is included if it exists.
-      const songToSave: Song = {
-        id: song.id,
-        title: song.title,
-        artist: song.artist,
-        album: song.album,
-        duration: song.duration,
-        albumArt: song.albumArt,
-        albumArtHint: song.albumArtHint,
-      };
-      if (song.url) {
-        songToSave.url = song.url;
+      const songToSave: Partial<Song> = { ...song };
+      
+      // Do not save blob URLs to firestore.
+      if (songToSave.url && songToSave.url.startsWith('blob:')) {
+        delete songToSave.url;
       }
+
       setDocumentNonBlocking(songRef, songToSave, { merge: true });
     }
   }, [user, firestore]);
@@ -452,5 +448,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     </MusicContext.Provider>
   );
 };
+
+    
 
     

@@ -25,10 +25,11 @@ function extractPlaylistId(url: string): string | null {
         const urlObj = new URL(url);
         if (urlObj.hostname === 'open.spotify.com' && urlObj.pathname.startsWith('/playlist/')) {
             const pathParts = urlObj.pathname.split('/');
+            // Example: /playlist/37i9dQZF1DXcBWIGoYBM5M -> ['', 'playlist', '37i9dQZF1DXcBWIGoYBM5M']
             return pathParts[2] || null;
         }
     } catch (e) {
-        // Not a valid URL
+        // Not a valid URL, will be treated as a theme
     }
     return null;
 }

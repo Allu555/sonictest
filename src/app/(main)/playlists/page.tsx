@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import type { Playlist } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Plus, Sparkles, ListMusic } from 'lucide-react';
+import { Plus, Sparkles, ListMusic, Heart } from 'lucide-react';
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { useMusic } from '@/hooks/use-music';
@@ -13,6 +13,7 @@ import CreatePlaylistDialog from '@/components/create-playlist-dialog';
 
 export default function PlaylistsPage() {
     const { playlists } = useMusic();
+    const likedSongsPlaylist = playlists.find(p => p.id === 'liked-songs');
 
     return (
         <div className="container mx-auto max-w-md p-4">
@@ -33,7 +34,23 @@ export default function PlaylistsPage() {
             </div>
 
             <div className="space-y-4">
-                {playlists.map((playlist) => (
+                {likedSongsPlaylist && (
+                     <Link href={`/playlists/${likedSongsPlaylist.id}`} key={likedSongsPlaylist.id}>
+                        <div className="flex items-center gap-4 p-2 rounded-lg hover:bg-accent transition-colors cursor-pointer">
+                           <div className={cn(
+                                "relative h-24 w-24 shrink-0 flex items-center justify-center overflow-hidden rounded-md bg-gradient-to-br from-purple-600 to-blue-400"
+                                )}>
+                                 <Heart className="h-10 w-10 text-white" />
+                            </div>
+                            <div className="flex-1 overflow-hidden">
+                                <p className="font-medium truncate text-lg">{likedSongsPlaylist.name}</p>
+                                <p className="text-sm text-muted-foreground truncate">{likedSongsPlaylist.songs.length} {likedSongsPlaylist.songs.length === 1 ? 'song' : 'songs'}</p>
+                            </div>
+                        </div>
+                    </Link>
+                )}
+
+                {playlists.filter(p => p.id !== 'liked-songs').map((playlist) => (
                     <Link href={`/playlists/${playlist.id}`} key={playlist.id}>
                         <div className="flex items-center gap-4 p-2 rounded-lg hover:bg-accent transition-colors cursor-pointer">
                             <div className={cn(

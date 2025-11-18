@@ -27,10 +27,11 @@ function extractPlaylistId(url: string): string | null {
         const urlObj = new URL(url);
         if (urlObj.hostname === 'open.spotify.com' && urlObj.pathname.startsWith('/playlist/')) {
             const pathParts = urlObj.pathname.split('/');
+            // Example: /playlist/37i9dQZF1DXcBWIGoYBM5M -> ['', 'playlist', '37i9dQZF1DXcBWIGoYBM5M']
             return pathParts[2] || null;
         }
     } catch (e) {
-        // Not a valid URL
+        // Not a valid URL, will be treated as a search term
     }
     return null;
 }
@@ -54,8 +55,9 @@ export async function handleSearch(
     const playlistId = extractPlaylistId(query);
 
     try {
+        // If a playlist ID is found, treat it as a playlist import.
+        // We use the original query (the full URL) as the theme for generatePlaylistFromTheme
         if (playlistId) {
-            // It's a playlist URL
             const result = await generatePlaylistFromTheme({ theme: query });
              if (result && result.songs.length > 0) {
                 return { message: "Playlist imported successfully!", songs: result.songs, query: query, isPlaylist: true };
@@ -63,12 +65,12 @@ export async function handleSearch(
                 return { message: "Could not import this playlist. It might be private or empty." };
             }
         } else {
-            // It's an artist search
+            // Otherwise, perform an artist search.
             const result = await searchMusic({ artist: query });
             if (result && result.songs.length > 0) {
                 return { message: "Songs found successfully!", songs: result.songs, query: query, isPlaylist: false };
             } else {
-                return { message: "Could not find any songs for this artist. Try another one!" };
+                return { message: `Could not find any songs for "${query}". Try another search!` };
             }
         }
     } catch (error) {

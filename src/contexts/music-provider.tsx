@@ -104,9 +104,10 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     }
     
     if (playlist) {
-        setOriginalQueue(playlist);
-        const startIdx = playlist.findIndex(s => s.id === song.id);
-        const newQueue = isShuffled ? [song, ...playlist.filter(s => s.id !== song.id).sort(() => Math.random() - 0.5)] : playlist.slice(startIdx);
+        const playableSongs = playlist.filter(s => s.url);
+        setOriginalQueue(playableSongs);
+        const startIdx = playableSongs.findIndex(s => s.id === song.id);
+        const newQueue = isShuffled ? [song, ...playableSongs.filter(s => s.id !== song.id).sort(() => Math.random() - 0.5)] : playableSongs.slice(startIdx);
         setCurrentQueue(newQueue);
     } else if (currentQueue.every(s => s.id !== song.id)) {
         const newQueue = [song, ...currentQueue];
@@ -140,19 +141,16 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     }
     
     const currentIndex = queue.findIndex(s => s.id === currentPlayingSong.id);
-    const nextIndex = (currentIndex + 1);
+    let nextIndex = currentIndex + 1;
+
+    while(nextIndex < queue.length && !queue[nextIndex].url) {
+      console.warn(`Skipping unplayable song: ${queue[nextIndex].title}`);
+      nextIndex++;
+    }
 
     if (nextIndex < queue.length) {
       const nextSong = queue[nextIndex];
-      if(nextSong.url) {
-        setCurrentSong(nextSong);
-      } else {
-        console.warn(`Skipping unplayable song: ${nextSong.title}`);
-        // This is a simplified skip, a more robust implementation would recursively call playNext
-        const nextPlayableIndex = queue.findIndex((i, s) => i > nextIndex && s.url);
-        if (nextPlayableIndex !== -1) setCurrentSong(queue[nextPlayableIndex]);
-        else setIsPlaying(false);
-      }
+      setCurrentSong(nextSong);
     } else if (repeatModeRef.current === 'all') {
       const firstPlayable = queue.find(s => s.url);
       if (firstPlayable) setCurrentSong(firstPlayable);
@@ -264,7 +262,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   }, [playNext]);
 
   const addPlaylist = useCallback((playlist: Playlist) => {
-    setPlaylists(prev => [...prev, playlist]);
+    setPlaylists(prev => [...prev.filter(p => p.id !== playlist.id), playlist]);
   }, []);
 
   const isSongInPlaylist = useCallback((songId: string, playlistId: string) => {

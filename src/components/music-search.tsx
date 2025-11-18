@@ -25,7 +25,7 @@ function SubmitButton() {
   return (
     <Button type="submit" disabled={pending} className="w-full">
       {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
-      Search
+      Search or Import
     </Button>
   );
 }
@@ -48,19 +48,11 @@ export default function MusicSearch() {
   }, [state, toast]);
 
   const handlePlaySong = (song: Song) => {
-    if (song.url) {
-        playSong(song);
-        toast({
-            title: "Now Playing",
-            description: `${song.title} by ${song.artist}`,
-        });
-    } else {
-        toast({
-            title: "Playback Not Available",
-            description: `A preview for "${song.title}" is not available.`,
-            variant: "destructive",
-        });
-    }
+    playSong(song);
+    toast({
+        title: "Now Playing",
+        description: `${song.title} by ${song.artist}`,
+    });
   };
 
   const handlePlayAll = () => {
@@ -68,13 +60,13 @@ export default function MusicSearch() {
       const playlist: Playlist = {
         id: crypto.randomUUID(),
         name: state.query,
-        description: `Imported from Spotify`,
+        description: state.isPlaylist ? `Imported from Spotify` : `Playlist for "${state.query}"`,
         songs: state.songs,
       }
       playPlaylist(playlist);
       toast({
         title: "Now Playing",
-        description: `Playing your imported playlist: ${state.query}`,
+        description: `Playing playlist: ${playlist.name}`,
       });
     }
   }
@@ -83,14 +75,14 @@ export default function MusicSearch() {
     if (state.songs && state.query) {
       const newPlaylist: Playlist = {
         id: crypto.randomUUID(),
-        name: state.query,
-        description: `Imported from Spotify`,
+        name: state.isPlaylist ? "Imported Playlist" : `"${state.query}" Tracks`,
+        description: state.isPlaylist ? `Imported from Spotify URL` : `Tracks related to "${state.query}"`,
         songs: state.songs,
       };
       addPlaylist(newPlaylist);
       toast({
         title: "Playlist Saved",
-        description: `Your playlist has been saved.`,
+        description: `"${newPlaylist.name}" has been saved.`,
       });
       router.push('/playlists');
     }
@@ -99,7 +91,6 @@ export default function MusicSearch() {
   const getResultTitle = () => {
     if (!state.query) return "Results";
     if (state.isPlaylist) {
-      // It's a long URL, so let's just say what it is
       return "Imported Playlist";
     }
     return `Results for '${state.query}'`;
@@ -131,16 +122,14 @@ export default function MusicSearch() {
         <Card className="mt-6">
             <CardHeader>
                 <CardTitle>{getResultTitle()}</CardTitle>
-                 {state.isPlaylist && (
-                     <div className="flex gap-2 pt-2">
-                        <Button onClick={handlePlayAll} disabled={state.songs.length === 0}>
-                            <Play className="mr-2 h-4 w-4" /> Play All
-                        </Button>
-                        <Button variant="outline" onClick={handleSavePlaylist}>
-                            <ListPlus className="mr-2 h-4 w-4" /> Save Playlist
-                        </Button>
-                    </div>
-                )}
+                 <div className="flex gap-2 pt-2">
+                    <Button onClick={handlePlayAll} disabled={state.songs.length === 0}>
+                        <Play className="mr-2 h-4 w-4" /> Play All
+                    </Button>
+                    <Button variant="outline" onClick={handleSavePlaylist}>
+                        <ListPlus className="mr-2 h-4 w-4" /> Save Playlist
+                    </Button>
+                </div>
             </CardHeader>
             <CardContent>
                 <div className="space-y-3">
@@ -164,3 +153,5 @@ export default function MusicSearch() {
     </>
   );
 }
+
+    

@@ -3,6 +3,7 @@
 
 import type { Song, Playlist } from '@/lib/types';
 import React, { createContext, useState, useCallback, useEffect, useRef } from 'react';
+import { useToast } from '@/hooks/use-toast';
 
 const LIKED_SONGS_PLAYLIST_ID = 'liked-songs';
 
@@ -14,7 +15,6 @@ interface MusicContextType {
   currentSong: Song | null;
   isPlaying: boolean;
   playSong: (song: Song, playlist?: Song[]) => void;
-  addSong: (song: Song) => void;
   playPlaylist: (playlist: Playlist) => void;
   togglePlayPause: () => void;
   playNext: () => void;
@@ -49,6 +49,7 @@ export const useMusic = () => {
 };
 
 export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
+  const { toast } = useToast();
   const [playlists, setPlaylists] = useState<Playlist[]>(() => {
     const likedSongs: Playlist = { id: LIKED_SONGS_PLAYLIST_ID, name: 'Liked Songs', description: 'Your favorite tracks', songs: [] };
     return [likedSongs];
@@ -67,7 +68,6 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const [showLyrics, setShowLyrics] = useState(false);
   const [showQueue, setShowQueue] = useState(false);
 
-  // Refs for stable callbacks
   const currentSongRef = useRef(currentSong);
   const queueRef = useRef(currentQueue);
   const repeatModeRef = useRef(repeatMode);
@@ -88,28 +88,28 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     repeatModeRef.current = repeatMode;
   }, [repeatMode]);
 
-  const addSong = useCallback((song: Song) => {
-    const newQueue = [song, ...currentQueue.filter(s => s.id !== song.id)];
-    setCurrentQueue(newQueue);
-    setOriginalQueue(newQueue);
-    if (!currentSong) {
-      playSong(song);
-    }
-  }, [currentQueue, currentSong]);
-
   const playSong = useCallback((song: Song, playlist: Song[] | undefined = undefined) => {
     if (!song.url) {
-      console.error(`No playable URL for song: ${song.title}`);
+      toast({
+        title: "Playback Not Available",
+        description: `A preview for "${song.title}" is not available.`,
+        variant: "destructive",
+      });
       return;
     }
     
+    // If a playlist is provided, set it as the current queue
     if (playlist) {
         const playableSongs = playlist.filter(s => s.url);
         setOriginalQueue(playableSongs);
         const startIdx = playableSongs.findIndex(s => s.id === song.id);
-        const newQueue = isShuffled ? [song, ...playableSongs.filter(s => s.id !== song.id).sort(() => Math.random() - 0.5)] : playableSongs.slice(startIdx);
+
+        const newQueue = isShuffled 
+            ? [song, ...playableSongs.filter(s => s.id !== song.id).sort(() => Math.random() - 0.5)] 
+            : (startIdx !== -1 ? playableSongs.slice(startIdx) : [song]);
         setCurrentQueue(newQueue);
     } else if (currentQueue.every(s => s.id !== song.id)) {
+        // If playing a single song not in the queue, add it to the front
         const newQueue = [song, ...currentQueue];
         setCurrentQueue(newQueue);
         setOriginalQueue(newQueue);
@@ -117,7 +117,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
     setCurrentSong(song);
     setIsPlaying(true);
-  }, [isShuffled, currentQueue]);
+  }, [isShuffled, currentQueue, toast]);
 
   const playPlaylist = useCallback((playlist: Playlist) => {
     const playableSongs = playlist.songs.filter(s => s.url);
@@ -143,6 +143,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     const currentIndex = queue.findIndex(s => s.id === currentPlayingSong.id);
     let nextIndex = currentIndex + 1;
 
+    // Find the next playable song
     while(nextIndex < queue.length && !queue[nextIndex].url) {
       console.warn(`Skipping unplayable song: ${queue[nextIndex].title}`);
       nextIndex++;
@@ -170,7 +171,13 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
             setCurrentQueue([current, ...shuffled]);
 
         } else {
-             setCurrentQueue(originalQueue);
+             // Revert to original order, keeping current song at the top if it's there
+             const currentIdx = originalQueue.findIndex(s => s.id === currentSongRef.current?.id);
+             if (currentIdx !== -1) {
+                 setCurrentQueue(originalQueue.slice(currentIdx));
+             } else {
+                 setCurrentQueue(originalQueue);
+             }
         }
         return newIsShuffled;
     });
@@ -212,7 +219,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   
       if (!audioSrc) {
         setIsPlaying(false);
-        playNext(); // Automatically skip to the next song
+        playNext();
         return;
       }
   
@@ -293,7 +300,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     } else {
         const firstPlayable = currentQueue.find(s => s.url);
         if (firstPlayable) {
-            playSong(firstPlayable);
+            playSong(firstPlayable, currentQueue);
         }
     }
   }, [currentSong, currentQueue, playSong]);
@@ -307,9 +314,15 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
       audioRef.current.currentTime = 0;
       return;
     }
+    
     const currentIndex = queue.findIndex(s => s.id === currentPlayingSong.id);
-    const prevIndex = (currentIndex - 1 + queue.length) % queue.length;
-    playSong(queue[prevIndex]);
+    let prevIndex = currentIndex - 1;
+    
+    if (prevIndex < 0) {
+      prevIndex = queue.length - 1; // Loop back to the end
+    }
+
+    playSong(queue[prevIndex], queue);
   }, [playSong]);
   
   const seek = useCallback((time: number) => {
@@ -343,7 +356,6 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         currentSong, 
         isPlaying, 
         playSong, 
-        addSong,
         playPlaylist,
         togglePlayPause, 
         playNext, 
@@ -370,3 +382,5 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     </MusicContext.Provider>
   );
 };
+
+    

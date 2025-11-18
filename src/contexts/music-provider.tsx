@@ -153,20 +153,25 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   }, [repeatMode]);
 
   const playSong = useCallback((song: Song) => {
+    // If song has no URL, don't try to play it.
+    if (!song.url) {
+      return;
+    }
     setCurrentSong(song);
     setIsPlaying(true);
     setProgress(0);
   }, []);
 
   const playPlaylist = useCallback((playlist: Playlist) => {
-    if (playlist.songs.length > 0) {
-      setCurrentQueue(playlist.songs);
-      playSong(playlist.songs[0]);
+    const playableSongs = playlist.songs.filter(s => s.url);
+    if (playableSongs.length > 0) {
+      setCurrentQueue(playableSongs);
+      playSong(playableSongs[0]);
     }
   }, [playSong]);
 
   const playNext = useCallback(() => {
-    const queue = queueRef.current;
+    const queue = queueRef.current.filter(s => s.url);
     const currentPlayingSong = currentSongRef.current;
 
     if (!currentPlayingSong || queue.length === 0) return;
@@ -240,10 +245,10 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const audio = audioRef.current;
     if (audio && currentSong) {
-        let audioSrc = currentSong.url;
+        const audioSrc = currentSong.url;
 
         if (!audioSrc) {
-            console.error(`No playable URL for song: ${currentSong.title}`);
+            // This song is not playable, just stop.
             setIsPlaying(false);
             return;
         }
@@ -353,16 +358,19 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   const togglePlayPause = useCallback(() => {
     if (currentSong) {
-       if (audioRef.current?.src || !currentSong.url) {
+       if (audioRef.current?.src || currentSong.url) {
          setIsPlaying(prev => !prev);
       }
-    } else if(allSongs && allSongs.length > 0) {
-        playSong(allSongs[0]);
+    } else {
+        const firstPlayable = allSongs.find(s => s.url);
+        if (firstPlayable) {
+            playSong(firstPlayable);
+        }
     }
   }, [currentSong, allSongs, playSong]);
 
   const playPrevious = useCallback(() => {
-    const queue = queueRef.current;
+    const queue = queueRef.current.filter(s => s.url);
     const currentPlayingSong = currentSongRef.current;
     if (!currentPlayingSong || queue.length === 0) return;
     const currentIndex = queue.findIndex(s => s.id === currentPlayingSong.id);
@@ -425,5 +433,3 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     </MusicContext.Provider>
   );
 };
-
-    

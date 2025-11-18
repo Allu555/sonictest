@@ -73,8 +73,8 @@ const importSpotifyPlaylistFlow = ai.defineFlow(
           albumArt: albumArt || getArt(index).url,
           albumArtHint: 'album cover'
         };
-        if(track.preview_url) {
-          song.url = track.preview_url
+        if (track.preview_url) {
+          song.url = track.preview_url;
         }
         return song;
       })

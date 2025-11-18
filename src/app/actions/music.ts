@@ -1,7 +1,7 @@
+
 "use server";
 
 import { searchMusic, SearchMusicOutput } from "@/ai/flows/search-music";
-import { songs as staticSongs } from '@/lib/data';
 import { z } from "zod";
 
 const artistSchema = z.object({
@@ -31,13 +31,6 @@ export async function searchMusicByArtist(
     const artistName = validatedFields.data.artist;
 
     try {
-        // First, check static data
-        const existingSongs = staticSongs.filter(song => song.artist.toLowerCase() === artistName.toLowerCase());
-        if (existingSongs.length > 0) {
-            return { message: `Found ${existingSongs.length} songs.`, songs: existingSongs, artist: artistName };
-        }
-
-        // If not in static data, call AI
         const result = await searchMusic({ artist: artistName });
 
         if (result && result.songs.length > 0) {

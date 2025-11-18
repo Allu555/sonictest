@@ -1,10 +1,11 @@
+
 "use client";
 
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Playlist } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { Plus, Sparkles, ListMusic, Download } from 'lucide-react';
+import { Plus, Sparkles, ListMusic } from 'lucide-react';
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { useMusic } from '@/hooks/use-music';
@@ -64,9 +65,9 @@ export default function PlaylistsPage() {
                         </div>
                     </Link>
                 ))}
-                 {playlists.length === 0 && (
+                 {playlists.length <= 1 && (
                     <div className="text-center text-muted-foreground pt-10">
-                        <p>No playlists yet.</p>
+                        <p>No custom playlists yet.</p>
                         <p>Create one or generate one with AI!</p>
                     </div>
                 )}

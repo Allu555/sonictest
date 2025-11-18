@@ -1,7 +1,7 @@
 
 "use client";
 
-import { SidebarProvider, Sidebar, SidebarTrigger, SidebarInset } from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
 import BottomNav from '@/components/bottom-nav';
 import MusicPlayer from '@/components/music-player';
 import { MusicProvider, useMusic } from '@/contexts/music-provider';
@@ -14,7 +14,6 @@ import React, { useEffect, useState, useRef } from 'react';
 import { getLyrics } from '@/ai/flows/get-lyrics';
 import { Loader2 } from 'lucide-react';
 import type { LyricLine } from '@/lib/types';
-import { FirebaseClientProvider } from '@/firebase';
 
 
 const QueueSheet = () => {
@@ -164,9 +163,6 @@ const AppContent = ({ children }: { children: React.ReactNode }) => {
             <div className="md:ml-[3rem] flex flex-col flex-1">
                 <main className={`flex-1 ${isPlaying ? 'pb-36 md:pb-24' : 'pb-16 md:pb-0'}`}>
                     <SidebarInset>
-                        <div className="md:hidden">
-                            <SidebarTrigger />
-                        </div>
                         {children}
                     </SidebarInset>
                 </main>
@@ -186,10 +182,8 @@ export default function MainLayout({
   children: React.ReactNode;
 }) {
   return (
-    <FirebaseClientProvider>
-        <MusicProvider>
-            <AppContent>{children}</AppContent>
-        </MusicProvider>
-    </FirebaseClientProvider>
+    <MusicProvider>
+        <AppContent>{children}</AppContent>
+    </MusicProvider>
   );
 }

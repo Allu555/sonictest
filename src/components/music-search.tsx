@@ -1,13 +1,14 @@
+
 "use client";
 
-import { useActionState, useEffect, useState, useRef } from "react";
+import { useActionState, useEffect } from "react";
 import { useFormStatus } from "react-dom";
 import { searchMusicByArtist } from "@/app/actions/music";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Search, Loader2, Plus, UploadCloud } from "lucide-react";
+import { Search, Loader2, Play } from "lucide-react";
 import type { SearchFormState } from "@/app/actions/music";
 import { useMusic } from "@/hooks/use-music";
 import Image from "next/image";
@@ -30,12 +31,7 @@ function SubmitButton() {
 export default function MusicSearch() {
   const [state, formAction] = useActionState(searchMusicByArtist, initialState);
   const { toast } = useToast();
-  const { addSong, songs: librarySongs } = useMusic();
-  const [addedSongIds, setAddedSongIds] = useState<Set<string>>(new Set());
-
-  useEffect(() => {
-    setAddedSongIds(new Set(librarySongs.map(s => s.id)));
-  }, [librarySongs]);
+  const { playSong } = useMusic();
 
   useEffect(() => {
     if (state.message && (!state.songs || state.songs.length === 0)) {
@@ -47,12 +43,20 @@ export default function MusicSearch() {
     }
   }, [state, toast]);
 
-  const handleAddSong = (song: Song) => {
-    addSong(song);
-    toast({
-        title: "Song Added!",
-        description: `${song.title} by ${song.artist} has been added to your library.`,
-    });
+  const handlePlaySong = (song: Song) => {
+    if (song.url) {
+        playSong(song);
+        toast({
+            title: "Now Playing",
+            description: `${song.title} by ${song.artist}`,
+        });
+    } else {
+        toast({
+            title: "Playback Not Available",
+            description: `A preview for "${song.title}" is not available.`,
+            variant: "destructive",
+        });
+    }
   }
 
   return (
@@ -64,7 +68,7 @@ export default function MusicSearch() {
             Search for Music
           </CardTitle>
           <CardDescription>
-            Find new songs by your favorite artists and add them to your library.
+            Find songs on Spotify and play them directly.
           </CardDescription>
         </CardHeader>
         <form action={formAction}>
@@ -91,9 +95,9 @@ export default function MusicSearch() {
                                 <p className="font-medium truncate">{song.title}</p>
                                 <p className="text-sm text-muted-foreground truncate">{song.artist}</p>
                             </div>
-                            <Button size="sm" variant="outline" onClick={() => handleAddSong(song)} disabled={addedSongIds.has(song.id)}>
-                                <Plus className="mr-2 h-4 w-4" />
-                                {addedSongIds.has(song.id) ? 'Added' : 'Add'}
+                            <Button size="sm" variant="outline" onClick={() => handlePlaySong(song)} >
+                                <Play className="mr-2 h-4 w-4" />
+                                Play
                             </Button>
                         </div>
                     ))}

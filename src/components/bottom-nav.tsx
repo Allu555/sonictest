@@ -1,8 +1,9 @@
+
 "use client";
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { PlayCircle, Music, ListMusic, Settings, Search, LucideIcon } from 'lucide-react';
+import { PlayCircle, List, ListMusic, Settings, Search, LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useSidebar } from '@/components/ui/sidebar';
 import {
@@ -14,7 +15,7 @@ import {
 
 const navItems = [
   { href: '/', label: 'Playing', icon: PlayCircle },
-  { href: '/library', label: 'Library', icon: Music },
+  { href: '/library', label: 'Queue', icon: List },
   { href: '/search', label: 'Search', icon: Search },
   { href: '/playlists', label: 'Playlists', icon: ListMusic },
   { href: '/settings', label: 'Settings', icon: Settings },

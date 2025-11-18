@@ -11,6 +11,7 @@ import { SkipBack, SkipForward, Play, Pause, Repeat, Shuffle, Mic2, ListMusic, V
 import React from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 function formatTime(seconds: number) {
     if (isNaN(seconds)) return "0:00";
@@ -20,6 +21,7 @@ function formatTime(seconds: number) {
 }
 
 export default function NowPlayingPage() {
+  const { toast } = useToast();
   const { 
     currentSong, 
     isPlaying, 
@@ -47,9 +49,9 @@ export default function NowPlayingPage() {
       <div className="flex h-full flex-grow items-center justify-center text-center p-4">
         <div>
           <h2 className="text-2xl font-bold">Welcome to SonicFlow</h2>
-          <p className="text-muted-foreground">Select a song from your library to start listening.</p>
-          <Link href="/library">
-            <Button className="mt-4">Go to Library</Button>
+          <p className="text-muted-foreground">Search for a song or playlist to start listening.</p>
+          <Link href="/search">
+            <Button className="mt-4">Go to Search</Button>
           </Link>
         </div>
       </div>
@@ -62,6 +64,10 @@ export default function NowPlayingPage() {
   const handleLikeClick = () => {
     if (currentSong) {
       toggleSongInPlaylist(currentSong, 'liked-songs');
+       toast({
+        title: isLiked ? 'Removed from Liked' : 'Added to Liked',
+        description: `${currentSong.title} has been ${isLiked ? 'removed from' : 'added to'} your Liked Songs.`,
+      });
     }
   };
 

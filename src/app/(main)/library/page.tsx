@@ -112,3 +112,5 @@ function AlbumItem({ album }: { album: Album }) {
         </div>
     );
 }
+
+    

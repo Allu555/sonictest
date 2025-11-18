@@ -307,23 +307,22 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   }, [playNext]);
 
   const addSong = useCallback((song: Song) => {
-    // If it's a local file, add it to the local state
+    // If it's a local file URL, add/update it in the local state.
     if (song.url && song.url.startsWith('blob:')) {
       setLocalSongs(prev => [...prev.filter(s => s.id !== song.id), song]);
     }
   
-    // Save all songs (local or imported) to Firestore if user is logged in.
+    // Save all songs (local files or imported ones) to Firestore if the user is logged in.
     if (user && firestore) {
       const songRef = doc(firestore, 'users', user.uid, 'songs', song.id);
       
-      // Create a clean object to save, ensuring url is included if it exists.
       const songToSave: Partial<Song> = { ...song };
-      
-      // Do not save blob URLs to firestore.
+
+      // blob: URLs are temporary and should not be persisted.
       if (songToSave.url && songToSave.url.startsWith('blob:')) {
         delete songToSave.url;
       }
-
+      
       setDocumentNonBlocking(songRef, songToSave, { merge: true });
     }
   }, [user, firestore]);
@@ -448,7 +447,3 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     </MusicContext.Provider>
   );
 };
-
-    
-
-    

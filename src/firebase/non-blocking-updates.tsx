@@ -19,7 +19,7 @@ import type { Song } from '@/lib/types';
  * Does NOT await the write operation internally.
  */
 export function setDocumentNonBlocking(docRef: DocumentReference, data: Partial<Song>, options: SetOptions) {
-  // Explicitly construct the object to save to avoid issues with spreading or type mismatches.
+  // Create a clean object with all required fields and the optional url.
   const dataToSave: Partial<Song> = {
     id: data.id,
     title: data.title,

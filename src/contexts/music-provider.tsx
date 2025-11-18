@@ -71,7 +71,14 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   }, [user, firestore]);
 
   const { data: allSongsData, setData: setAllSongsData } = useCollection<Song>(songsQuery);
-  const allSongs = allSongsData || [];
+  
+  const [allSongs, setAllSongs] = useState<Song[]>([]);
+
+  useEffect(() => {
+    if (allSongsData) {
+      setAllSongs(allSongsData);
+    }
+  }, [allSongsData]);
   
   const playlistsQuery = useMemo(() => {
     if (!user || !firestore) return null;
@@ -439,5 +446,3 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     </MusicContext.Provider>
   );
 };
-
-    

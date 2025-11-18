@@ -255,7 +255,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         const audioSrc = currentSong.url;
 
         if (!audioSrc) {
-            console.error(`No playable URL for song: ${currentSong.title}`);
+            // This condition is handled in playSong, but as a fallback:
             setIsPlaying(false);
             return;
         }
@@ -315,10 +315,6 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     if (user && firestore) {
         const songRef = doc(firestore, 'users', user.uid, 'songs', song.id);
         const songToSave = { ...song };
-        // The local blob URL is temporary and should not be saved to Firestore.
-        if (songToSave.url && songToSave.url.startsWith('blob:')) {
-          delete songToSave.url;
-        }
         setDocumentNonBlocking(songRef, songToSave, { merge: true });
     }
   }, [user, firestore]);

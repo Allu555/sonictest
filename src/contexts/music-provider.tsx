@@ -134,11 +134,15 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     songsRef.current = allSongs;
-    // Set initial queue
-    if(currentQueue.length === 0 && allSongs.length > 0 && !currentSong) {
+    if(allSongs.length > 0 && !currentSong) {
+        const firstPlayable = allSongs.find(s => s.url);
+        if (firstPlayable) {
+          // Don't auto-play, just set it as the current song
+          // setCurrentSong(firstPlayable); 
+        }
         setCurrentQueue(allSongs);
     }
-  }, [allSongs, currentQueue.length, currentSong]);
+  }, [allSongs, currentSong]);
   
   useEffect(() => {
     currentSongRef.current = currentSong;
@@ -153,13 +157,11 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   }, [repeatMode]);
 
   const playSong = useCallback((song: Song) => {
-    // If song has no URL, don't try to play it.
     if (!song.url) {
       return;
     }
     setCurrentSong(song);
     setIsPlaying(true);
-    setProgress(0);
   }, []);
 
   const playPlaylist = useCallback((playlist: Playlist) => {
@@ -232,13 +234,19 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
       audioRef.current.crossOrigin = 'anonymous';
       
       const audioEl = audioRef.current;
-      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
-      analyserRef.current = audioContextRef.current.createAnalyser();
-      analyserRef.current.fftSize = 256;
       
-      sourceRef.current = audioContextRef.current.createMediaElementSource(audioEl);
-      sourceRef.current.connect(analyserRef.current);
-      analyserRef.current.connect(audioContextRef.current.destination);
+      try {
+        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+        analyserRef.current = audioContextRef.current.createAnalyser();
+        analyserRef.current.fftSize = 256;
+        
+        sourceRef.current = audioContextRef.current.createMediaElementSource(audioEl);
+        sourceRef.current.connect(analyserRef.current);
+        analyserRef.current.connect(audioContextRef.current.destination);
+      } catch (e) {
+        console.error("Could not create audio context", e)
+      }
+
     }
   }, []);
   
@@ -248,14 +256,12 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         const audioSrc = currentSong.url;
 
         if (!audioSrc) {
-            // This song is not playable, just stop.
             setIsPlaying(false);
             return;
         }
 
         if (audio.src !== audioSrc) {
             audio.src = audioSrc;
-            audio.currentTime = 0;
             setProgress(0);
         }
 

@@ -12,6 +12,7 @@ interface MusicContextType {
   addPlaylist: (playlist: Playlist) => void;
   toggleSongInPlaylist: (song: Song, playlistId: string) => void;
   isSongInPlaylist: (songId: string, playlistId: string) => boolean;
+  addSong: (song: Song) => void;
   currentSong: Song | null;
   isPlaying: boolean;
   playSong: (song: Song, playlist?: Song[]) => void;
@@ -88,6 +89,15 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     repeatModeRef.current = repeatMode;
   }, [repeatMode]);
 
+  const addSong = useCallback((song: Song) => {
+    const newQueue = [song, ...currentQueue.filter(s => s.id !== song.id)];
+    setCurrentQueue(newQueue);
+    setOriginalQueue(newQueue);
+    if (!currentSong) {
+      playSong(song, newQueue);
+    }
+  }, [currentQueue, currentSong]);
+
   const playSong = useCallback((song: Song, playlist: Song[] | undefined = undefined) => {
     if (!song.url) {
       toast({
@@ -98,7 +108,6 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
       return;
     }
     
-    // If a playlist is provided, set it as the current queue
     if (playlist) {
         const playableSongs = playlist.filter(s => s.url);
         setOriginalQueue(playableSongs);
@@ -109,10 +118,14 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
             : (startIdx !== -1 ? playableSongs.slice(startIdx) : [song]);
         setCurrentQueue(newQueue);
     } else if (currentQueue.every(s => s.id !== song.id)) {
-        // If playing a single song not in the queue, add it to the front
         const newQueue = [song, ...currentQueue];
         setCurrentQueue(newQueue);
         setOriginalQueue(newQueue);
+    } else {
+        const startIdx = currentQueue.findIndex(s => s.id === song.id);
+        if (startIdx > 0) {
+            setCurrentQueue(currentQueue.slice(startIdx));
+        }
     }
 
     setCurrentSong(song);
@@ -123,8 +136,14 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     const playableSongs = playlist.songs.filter(s => s.url);
     if (playableSongs.length > 0) {
       playSong(playableSongs[0], playableSongs);
+    } else {
+      toast({
+        title: "Empty Playlist",
+        description: "This playlist has no playable songs.",
+        variant: "destructive"
+      });
     }
-  }, [playSong]);
+  }, [playSong, toast]);
 
   const playNext = useCallback(() => {
     const queue = queueRef.current;
@@ -143,7 +162,6 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     const currentIndex = queue.findIndex(s => s.id === currentPlayingSong.id);
     let nextIndex = currentIndex + 1;
 
-    // Find the next playable song
     while(nextIndex < queue.length && !queue[nextIndex].url) {
       console.warn(`Skipping unplayable song: ${queue[nextIndex].title}`);
       nextIndex++;
@@ -171,7 +189,6 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
             setCurrentQueue([current, ...shuffled]);
 
         } else {
-             // Revert to original order, keeping current song at the top if it's there
              const currentIdx = originalQueue.findIndex(s => s.id === currentSongRef.current?.id);
              if (currentIdx !== -1) {
                  setCurrentQueue(originalQueue.slice(currentIdx));
@@ -319,11 +336,20 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     let prevIndex = currentIndex - 1;
     
     if (prevIndex < 0) {
-      prevIndex = queue.length - 1; // Loop back to the end
+      // Find the previous playable song from original queue if not in shuffled
+      const originalIndex = originalQueue.findIndex(s => s.id === currentPlayingSong.id);
+      if (originalIndex > 0) {
+        prevIndex = originalIndex - 1;
+        playSong(originalQueue[prevIndex], originalQueue);
+        return;
+      } else {
+        // Loop to end of current queue if at the start
+        prevIndex = queue.length - 1; 
+      }
     }
 
     playSong(queue[prevIndex], queue);
-  }, [playSong]);
+  }, [playSong, originalQueue]);
   
   const seek = useCallback((time: number) => {
     if (audioRef.current && isFinite(time)) {
@@ -353,6 +379,7 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
         addPlaylist,
         toggleSongInPlaylist,
         isSongInPlaylist,
+        addSong,
         currentSong, 
         isPlaying, 
         playSong, 
@@ -382,5 +409,3 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     </MusicContext.Provider>
   );
 };
-
-    

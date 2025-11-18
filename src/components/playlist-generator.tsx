@@ -9,14 +9,14 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Sparkles, Play, Loader2, ListPlus } from "lucide-react";
-import type { SpotifyFormState } from "@/app/actions/spotify";
+import type { AIPlaylistFormState } from "@/app/actions/spotify";
 import { useMusic } from "@/hooks/use-music";
 import Image from "next/image";
 import type { Song, Playlist } from "@/lib/types";
 import { useRouter } from "next/navigation";
 
 
-const initialState: SpotifyFormState = {
+const initialState: AIPlaylistFormState = {
   message: "",
 };
 
@@ -25,7 +25,7 @@ function SubmitButton() {
   return (
     <Button type="submit" disabled={pending} className="w-full">
       {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-      Generate or Import
+      Generate Playlist
     </Button>
   );
 }
@@ -48,7 +48,7 @@ export default function PlaylistGenerator() {
       const newPlaylist: Playlist = {
         id: crypto.randomUUID(),
         name: state.theme,
-        description: `A playlist based on the theme: "${state.theme}"`,
+        description: `An AI-generated playlist for the theme: "${state.theme}"`,
         songs: state.songs,
       };
       setGeneratedPlaylist(newPlaylist);
@@ -89,15 +89,15 @@ export default function PlaylistGenerator() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Sparkles className="text-primary" />
-            Playlist Generator
+            AI Playlist Generator
           </CardTitle>
           <CardDescription>
-            Enter a theme (e.g., '80s rock') or a public Spotify playlist URL to generate a playlist.
+            Enter a theme or genre (e.g., '80s rock', 'rainy day coffee shop') to generate a playlist with AI.
           </CardDescription>
         </CardHeader>
         <form action={formAction}>
           <CardContent>
-            <Input name="theme" placeholder="e.g., 'Lofi beats' or a Spotify URL" required />
+            <Input name="theme" placeholder="e.g., 'Lofi beats'" required />
           </CardContent>
           <CardFooter>
             <SubmitButton />

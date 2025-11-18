@@ -25,7 +25,7 @@ function SubmitButton() {
   return (
     <Button type="submit" disabled={pending} className="w-full">
       {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
-      Search or Import
+      Search
     </Button>
   );
 }
@@ -60,7 +60,7 @@ export default function MusicSearch() {
       const playlist: Playlist = {
         id: crypto.randomUUID(),
         name: state.playlistName || `Search: ${state.query}`,
-        description: state.isPlaylist ? `Imported from Spotify` : `Playlist for "${state.query}"`,
+        description: `Tracks related to "${state.query}"`,
         songs: state.songs,
       }
       playPlaylist(playlist);
@@ -76,7 +76,7 @@ export default function MusicSearch() {
       const newPlaylist: Playlist = {
         id: crypto.randomUUID(),
         name: state.playlistName || `"${state.query}" Tracks`,
-        description: state.isPlaylist ? `Imported from Spotify` : `Tracks related to "${state.query}"`,
+        description: `Tracks related to "${state.query}"`,
         songs: state.songs,
       };
       addPlaylist(newPlaylist);
@@ -90,9 +90,6 @@ export default function MusicSearch() {
 
   const getResultTitle = () => {
     if (!state.query) return "Results";
-    if (state.isPlaylist) {
-      return state.playlistName || "Imported Playlist";
-    }
     return `Results for '${state.query}'`;
   }
 
@@ -105,12 +102,12 @@ export default function MusicSearch() {
             Search for Music
           </CardTitle>
           <CardDescription>
-            Find songs by artist or import a Spotify playlist URL.
+            Find songs by your favorite artist.
           </CardDescription>
         </CardHeader>
         <form action={formAction}>
           <CardContent>
-            <Input name="query" placeholder="e.g., 'Daft Punk' or Spotify URL" required />
+            <Input name="query" placeholder="e.g., 'Daft Punk'" required />
           </CardContent>
           <CardFooter>
             <SubmitButton />
@@ -140,7 +137,7 @@ export default function MusicSearch() {
                                 <p className="font-medium truncate">{song.title}</p>
                                 <p className="text-sm text-muted-foreground truncate">{song.artist}</p>
                             </div>
-                            <Button size="sm" variant="outline" onClick={() => handlePlaySong(song)} >
+                            <Button size="sm" variant="outline" onClick={() => handlePlaySong(song)} disabled={!song.url}>
                                 <Play className="mr-2 h-4 w-4" />
                                 Play
                             </Button>

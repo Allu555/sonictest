@@ -6,19 +6,19 @@ import type { Song } from "@/lib/types";
 import { z } from "zod";
 
 const themeSchema = z.object({
-  theme: z.string().min(3, "Please enter a theme, e.g., 'Lofi beats' or a Spotify URL"),
+  theme: z.string().min(3, "Please enter a theme, e.g., 'Lofi beats'"),
 });
 
-export type SpotifyFormState = {
+export type AIPlaylistFormState = {
     message: string;
     songs?: Song[];
     theme?: string;
 };
 
 export async function createPlaylistFromTheme(
-    prevState: SpotifyFormState,
+    prevState: AIPlaylistFormState,
     formData: FormData
-): Promise<SpotifyFormState> {
+): Promise<AIPlaylistFormState> {
     const validatedFields = themeSchema.safeParse({
         theme: formData.get("theme"),
     });

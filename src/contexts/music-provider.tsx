@@ -65,11 +65,19 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [user, isUserLoading, auth]);
 
-  const songsQuery = user ? collection(firestore, 'users', user.uid, 'songs') : null;
+  const songsQuery = useMemo(() => {
+    if (!user || !firestore) return null;
+    return collection(firestore, 'users', user.uid, 'songs');
+  }, [user, firestore]);
+
   const { data: allSongsData } = useCollection<Song>(songsQuery);
   const allSongs = allSongsData || [];
   
-  const playlistsQuery = user ? collection(firestore, 'users', user.uid, 'playlists') : null;
+  const playlistsQuery = useMemo(() => {
+    if (!user || !firestore) return null;
+    return collection(firestore, 'users', user.uid, 'playlists');
+  }, [user, firestore]);
+
   const { data: playlistsData } = useCollection<Omit<Playlist, 'songs'>>(playlistsQuery);
 
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
@@ -296,26 +304,24 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   }, [playNext]);
 
   const addSong = useCallback((song: Song) => {
-    if (user && firestore) {
-        const songRef = doc(firestore, 'users', user.uid, 'songs', song.id);
-        
-        // Create a clean object to save, only including defined properties
-        const songToSave: Partial<Song> = {
-            id: song.id,
-            title: song.title,
-            artist: song.artist,
-            album: song.album,
-            duration: song.duration,
-            albumArt: song.albumArt,
-            albumArtHint: song.albumArtHint
-        };
-        // Only include the URL if it exists, to avoid saving undefined
-        if (song.url) {
-            songToSave.url = song.url;
-        }
+    if (!user || !firestore) return;
 
-        setDocumentNonBlocking(songRef, songToSave, { merge: true });
+    const songRef = doc(firestore, 'users', user.uid, 'songs', song.id);
+
+    const songToSave: Partial<Song> = {
+        id: song.id,
+        title: song.title,
+        artist: song.artist,
+        album: song.album,
+        duration: song.duration,
+        albumArt: song.albumArt,
+        albumArtHint: song.albumArtHint,
+    };
+    if (song.url) {
+        songToSave.url = song.url;
     }
+    
+    setDocumentNonBlocking(songRef, songToSave, { merge: true });
   }, [user, firestore]);
 
   const deleteSong = useCallback((songId: string) => {

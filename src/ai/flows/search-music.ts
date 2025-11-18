@@ -79,24 +79,24 @@ const searchMusicFlow = ai.defineFlow(
     // We don't need a complex prompt. We just call the tool directly.
     const spotifyTracks = await searchTracksByArtist(input.artist);
     
-    const songs: Song[] = spotifyTracks.map((track, index) => {
-        const albumArt = track.album.images[0]?.url || getArt(index).url;
-        const albumArtHint = track.album.images[0] ? 'album cover' : getArt(index).hint;
+    const songs: Song[] = spotifyTracks
+        .filter(track => track.preview_url) // Filter out tracks without a preview_url
+        .map((track, index) => {
+            const albumArt = track.album.images[0]?.url || getArt(index).url;
+            const albumArtHint = track.album.images[0] ? 'album cover' : getArt(index).hint;
 
-        return {
-            id: track.id,
-            title: track.name,
-            artist: track.artists.map(a => a.name).join(', '),
-            album: track.album.name,
-            duration: Math.round(track.duration_ms / 1000),
-            albumArt: albumArt,
-            albumArtHint: albumArtHint,
-            url: track.preview_url ?? undefined, // Use the preview_url from Spotify
-        };
-    });
+            return {
+                id: track.id,
+                title: track.name,
+                artist: track.artists.map(a => a.name).join(', '),
+                album: track.album.name,
+                duration: Math.round(track.duration_ms / 1000),
+                albumArt: albumArt,
+                albumArtHint: albumArtHint,
+                url: track.preview_url!, // We can use non-null assertion because we filtered
+            };
+        });
 
     return { songs };
   }
 );
-
-

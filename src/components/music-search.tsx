@@ -59,7 +59,7 @@ export default function MusicSearch() {
     if (state.songs && state.query) {
       const playlist: Playlist = {
         id: crypto.randomUUID(),
-        name: state.query,
+        name: state.playlistName || `Search: ${state.query}`,
         description: state.isPlaylist ? `Imported from Spotify` : `Playlist for "${state.query}"`,
         songs: state.songs,
       }
@@ -75,8 +75,8 @@ export default function MusicSearch() {
     if (state.songs && state.query) {
       const newPlaylist: Playlist = {
         id: crypto.randomUUID(),
-        name: state.isPlaylist ? "Imported Playlist" : `"${state.query}" Tracks`,
-        description: state.isPlaylist ? `Imported from Spotify URL` : `Tracks related to "${state.query}"`,
+        name: state.playlistName || `"${state.query}" Tracks`,
+        description: state.isPlaylist ? `Imported from Spotify` : `Tracks related to "${state.query}"`,
         songs: state.songs,
       };
       addPlaylist(newPlaylist);
@@ -91,7 +91,7 @@ export default function MusicSearch() {
   const getResultTitle = () => {
     if (!state.query) return "Results";
     if (state.isPlaylist) {
-      return "Imported Playlist";
+      return state.playlistName || "Imported Playlist";
     }
     return `Results for '${state.query}'`;
   }
@@ -153,5 +153,3 @@ export default function MusicSearch() {
     </>
   );
 }
-
-    

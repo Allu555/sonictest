@@ -14,25 +14,13 @@ import {z} from 'genkit';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { getPlaylistTracks } from '@/services/spotify';
 import type { Song } from '@/lib/types';
+import { extractPlaylistId } from '@/lib/spotify-utils';
+
 
 const getArt = (index: number) => ({
   url: PlaceHolderImages[index % PlaceHolderImages.length].imageUrl,
   hint: PlaceHolderImages[index % PlaceHolderImages.length].imageHint,
 });
-
-function extractPlaylistId(url: string): string | null {
-    try {
-        const urlObj = new URL(url);
-        if (urlObj.hostname === 'open.spotify.com' && urlObj.pathname.startsWith('/playlist/')) {
-            const pathParts = urlObj.pathname.split('/');
-            // Example: /playlist/37i9dQZF1DXcBWIGoYBM5M -> ['', 'playlist', '37i9dQZF1DXcBWIGoYBM5M']
-            return pathParts[2] || null;
-        }
-    } catch (e) {
-        // Not a valid URL, will be treated as a theme
-    }
-    return null;
-}
 
 
 const GeneratePlaylistFromThemeInputSchema = z.object({

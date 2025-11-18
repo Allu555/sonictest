@@ -89,22 +89,22 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   
   useEffect(() => {
-      if (playlistsData) {
-        const getSongsForPlaylist = (p: Omit<Playlist, 'songs'> & { songIds?: string[] }): Song[] => {
-            return (p.songIds || []).map(songId => allSongs.find(s => s.id === songId)).filter(Boolean) as Song[];
-        }
+    if (playlistsData) {
+      const getSongsForPlaylist = (p: Omit<Playlist, 'songs'> & { songIds?: string[] }): Song[] => {
+          return (p.songIds || []).map(songId => allSongs.find(s => s.id === songId)).filter(Boolean) as Song[];
+      }
 
-        const fullPlaylists = playlistsData.map(p => ({
-            ...p,
-            songs: getSongsForPlaylist(p)
-        }));
-        
-        setPlaylists(fullPlaylists);
+      const fullPlaylists = playlistsData.map(p => ({
+          ...p,
+          songs: getSongsForPlaylist(p)
+      }));
+      
+      setPlaylists(fullPlaylists);
     }
   }, [playlistsData, allSongs]);
 
   useEffect(() => {
-    if (user && firestore && playlistsData) {
+    if (user && firestore && playlistsData !== null) {
       const likedSongsPlaylistExists = playlistsData.some(p => p.id === LIKED_SONGS_PLAYLIST_ID);
       if (!likedSongsPlaylistExists) {
         const likedSongsDoc = doc(firestore, 'users', user.uid, 'playlists', LIKED_SONGS_PLAYLIST_ID);
@@ -443,5 +443,3 @@ export const MusicProvider = ({ children }: { children: React.ReactNode }) => {
     </MusicContext.Provider>
   );
 };
-
-    

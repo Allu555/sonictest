@@ -17,12 +17,23 @@ import type { Song } from '@/lib/types';
  * Initiates a setDoc operation for a document reference.
  * Does NOT await the write operation internally.
  */
-export function setDocumentNonBlocking(docRef: DocumentReference, data: any, options: SetOptions) {
-  const dataToSave = { ...data };
-  // Ensure the url is included if it exists
+export function setDocumentNonBlocking(docRef: DocumentReference, data: Partial<Song>, options: SetOptions) {
+  // Explicitly construct the object to save to avoid issues with spreading or type mismatches.
+  const dataToSave: Partial<Song> = {
+    id: data.id,
+    title: data.title,
+    artist: data.artist,
+    album: data.album,
+    duration: data.duration,
+    albumArt: data.albumArt,
+    albumArtHint: data.albumArtHint,
+  };
+
+  // Only include the url if it is present and is a non-empty string.
   if (data.url) {
     dataToSave.url = data.url;
   }
+
   setDoc(docRef, dataToSave, options).catch(error => {
     errorEmitter.emit(
       'permission-error',
